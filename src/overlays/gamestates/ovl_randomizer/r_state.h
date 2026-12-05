@@ -1,14 +1,14 @@
 #ifndef R_STATE_H
 #define R_STATE_H 1
-#include "r_item.h"
+#include "item.h"
+#include "ultra64.h"
 
 typedef struct State State;
 struct State {
-    int solvItems[0xff];
+    u8 counts[ITEM_NONE];
 };
 
-State* State_Init();
-void State_Collect(State* state, Item item);
-void State_Remove(State* state, Item item);
+void State_Collect(State* state, ItemID item);
+void State_Remove(State* state, ItemID item);
 
 #endif

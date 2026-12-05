@@ -1,0 +1,22 @@
+diff --git a/src/overlays/actors/ovl_En_Diving_Game/z_en_diving_game.c b/src/overlays/actors/ovl_En_Diving_Game/z_en_diving_game.c
+index 731db7239..200421664 100644
+--- a/src/overlays/actors/ovl_En_Diving_Game/z_en_diving_game.c
++++ b/src/overlays/actors/ovl_En_Diving_Game/z_en_diving_game.c
+@@ -474,7 +474,7 @@ void EnDivingGame_WaitGiveScale(EnDivingGame* this, PlayState* play) {
+     if ((this->nextTextState == Message_GetState(&play->msgCtx) && Message_ShouldAdvance(play))) {
+         Message_CloseTextbox(play);
+         this->actor.parent = NULL;
+-        Actor_OfferGetItem(&this->actor, play, GI_SCALE_SILVER, 90.0f, 10.0f);
++        Actor_OfferGetItem(&this->actor, play, Randomizer_GetScaleItem(GI_SCALE_SILVER), 90.0f, 10.0f);
+         this->actionFunc = EnDivingGame_GiveScale;
+     }
+ }
+@@ -484,7 +484,7 @@ void EnDivingGame_GiveScale(EnDivingGame* this, PlayState* play) {
+     if (Actor_HasParent(&this->actor, play)) {
+         this->actionFunc = EnDivingGame_EndMinigameAfterScaleGiven;
+     } else {
+-        Actor_OfferGetItem(&this->actor, play, GI_SCALE_SILVER, 90.0f, 10.0f);
++        Actor_OfferGetItem(&this->actor, play, Randomizer_GetScaleItem(GI_SCALE_SILVER), 90.0f, 10.0f);
+     }
+ }
+ 

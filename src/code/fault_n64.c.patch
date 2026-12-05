@@ -1,5 +1,5 @@
 diff --git a/src/code/fault_n64.c b/src/code/fault_n64.c
-index d09c43196..618014095 100644
+index d09c43196..530b455ea 100644
 --- a/src/code/fault_n64.c
 +++ b/src/code/fault_n64.c
 @@ -754,6 +754,7 @@ void Fault_ProcessClients(void) {
@@ -15,7 +15,7 @@ index d09c43196..618014095 100644
          Fault_SleepImpl(500);
          Fault_DrawCornerRecRed();
 -        Fault_WaitForButtonCombo();
-+        //Fault_WaitForButtonCombo();
++        // Fault_WaitForButtonCombo();
          do {
              func_800AF558();
              Fault_PrintThreadContext(faultedThread);

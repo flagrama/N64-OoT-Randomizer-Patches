@@ -1,7 +1,16 @@
 diff --git a/src/code/z_sram.c b/src/code/z_sram.c
-index 1aa61d095..edc660a41 100644
+index 1aa61d095..221fe2d7e 100644
 --- a/src/code/z_sram.c
 +++ b/src/code/z_sram.c
+@@ -26,7 +26,7 @@
+ #include <stddef.h>
+ 
+ #define SLOT_SIZE (sizeof(SaveContext) + 0x28)
+-#define CHECKSUM_SIZE (sizeof(Save) / 2)
++#define CHECKSUM_SIZE (offsetof(Save, spoilerUnmasked) / 2)
+ 
+ #define DEATHS offsetof(SaveContext, save.info.playerData.deaths)
+ #define NAME offsetof(SaveContext, save.info.playerData.playerName)
 @@ -38,7 +38,7 @@
  #define HEALTH offsetof(SaveContext, save.info.playerData.health)
  #endif
@@ -11,67 +20,115 @@ index 1aa61d095..edc660a41 100644
  
  #if !PLATFORM_IQUE
  
-@@ -67,11 +67,9 @@ void Sram_ReadWriteIQue(s32 addr, void* dramAddr, size_t size, s32 direction) {
+@@ -64,35 +64,47 @@ void Sram_ReadWriteIQue(s32 addr, void* dramAddr, size_t size, s32 direction) {
+ 
+ #endif
+ 
++// One backup serves both files: it holds whichever was saved last, and the `fileNum` in its image says which.
++#define BACKUP_SLOT 2
++
  u16 gSramSlotOffsets[] = {
      SLOT_OFFSET(0),
      SLOT_OFFSET(1),
-+    // the latter two saves are backup saves for the former saves
-     SLOT_OFFSET(2),
+-    SLOT_OFFSET(2),
 -    // the latter three saves are backup saves for the former saves
-     SLOT_OFFSET(3),
+-    SLOT_OFFSET(3),
 -    SLOT_OFFSET(4),
 -    SLOT_OFFSET(5),
++    SLOT_OFFSET(BACKUP_SLOT),
  };
  
- static u8 sSramDefaultHeader[] = {
-@@ -82,6 +80,7 @@ static u8 sSramDefaultHeader[] = {
- #else
-     LANGUAGE_ENG, // SRAM_HEADER_LANGUAGE
- #endif
-+    QUICKTEXT_SETTING_OFF,
+-static u8 sSramDefaultHeader[] = {
+-    SOUND_SETTING_STEREO,    // SRAM_HEADER_SOUND
+-    Z_TARGET_SETTING_SWITCH, // SRAM_HEADER_Z_TARGET
+-#if OOT_NTSC
+-    LANGUAGE_JPN, // SRAM_HEADER_LANGUAGE
+-#else
+-    LANGUAGE_ENG, // SRAM_HEADER_LANGUAGE
+-#endif
++static s32 Sram_GetBackupOwner(SramContext* sramCtx) {
++    s32 owner = 0;
  
-     // SRAM_HEADER_MAGIC
-     0x98,
-@@ -206,6 +205,8 @@ static Inventory sNewSaveInventory = {
- 
- static Checksum sNewSaveChecksum = { 0 };
- 
-+static SaveRandomizerData sNewSaveRandomizerData = { 0, 0, 0, 0, {0} };
++    MemCopy(&owner, sramCtx->readBuff + gSramSlotOffsets[BACKUP_SLOT] + offsetof(SaveContext, fileNum), sizeof(owner));
++    return owner;
++}
 +
- /**
-  *  Initialize new save.
-  *  This save has an empty inventory with 3 hearts and single magic.
-@@ -219,6 +220,7 @@ void Sram_InitNewSave(void) {
++// Sized to the whole header so that the bytes after the settings are written as zero: a setting added later reads
++// as 0 from a header written before it existed.
++static u8 sSramDefaultHeader[SRAM_HEADER_SIZE] = {
+     // SRAM_HEADER_MAGIC
+-    0x98,
+-    0x09,
+-    0x10,
+-    0x21,
++    0x00,
++    0x00,
++    SRAM_MAGIC_SAVE_VERSION,
++    SRAM_MAGIC_SETTINGS_VERSION,
+     'Z',
+     'E',
+     'L',
+     'D',
+     'A',
++
++    // SRAM_HEADER_SETTINGS
++    SRAM_HEADER_VALUE(SRAM_HEADER_SOUND, SOUND_SETTING_STEREO) |
++        SRAM_HEADER_VALUE(SRAM_HEADER_Z_TARGET, Z_TARGET_SETTING_SWITCH) |
++#if OOT_NTSC
++        SRAM_HEADER_VALUE(SRAM_HEADER_LANGUAGE, LANGUAGE_JPN) |
++#else
++        SRAM_HEADER_VALUE(SRAM_HEADER_LANGUAGE, LANGUAGE_ENG) |
++#endif
++        SRAM_HEADER_VALUE(SRAM_HEADER_QUICKTEXT, QUICKTEXT_SETTING_OFF) |
++        SRAM_HEADER_VALUE(SRAM_HEADER_FAST_PUSH, FAST_PUSH_SETTING_OFF) |
++        SRAM_HEADER_VALUE(SRAM_HEADER_NAVI_ON_C_UP, NAVI_ON_C_UP_SETTING_OFF),
+ };
+ 
+ static SavePlayerData sNewSavePlayerData = {
+@@ -219,6 +231,8 @@ void Sram_InitNewSave(void) {
      gSaveContext.save.info.equips = sNewSaveEquips;
      gSaveContext.save.info.inventory = sNewSaveInventory;
      gSaveContext.save.info.checksum = sNewSaveChecksum;
-+    gSaveContext.save.randomizer = sNewSaveRandomizerData;
++    bzero(&gSaveContext.save.randomizer, sizeof(SaveRandomizerData));
++    bzero(gSaveContext.save.spoilerUnmasked, sizeof(gSaveContext.save.spoilerUnmasked));
  
      gSaveContext.save.info.horseData.sceneId = SCENE_HYRULE_FIELD;
      gSaveContext.save.info.horseData.pos.x = -1840;
-@@ -363,6 +365,8 @@ static Inventory sDebugSaveInventory = {
- 
- static Checksum sDebugSaveChecksum = { 0 };
- 
-+static SaveRandomizerData sDebugSaveRandomizerData = { 0, 0, 0, 0, {0} };
-+
- /**
-  *  Initialize debug save. This is also used on the Title Screen
-  *  This save has a mostly full inventory with 10 hearts and single magic.
-@@ -381,6 +385,7 @@ void Sram_InitDebugSave(void) {
+@@ -381,6 +395,8 @@ void Sram_InitDebugSave(void) {
      gSaveContext.save.info.equips = sDebugSaveEquips;
      gSaveContext.save.info.inventory = sDebugSaveInventory;
      gSaveContext.save.info.checksum = sDebugSaveChecksum;
-+    gSaveContext.save.randomizer = sDebugSaveRandomizerData;
++    bzero(&gSaveContext.save.randomizer, sizeof(SaveRandomizerData));
++    bzero(gSaveContext.save.spoilerUnmasked, sizeof(gSaveContext.save.spoilerUnmasked));
  
      gSaveContext.save.info.horseData.sceneId = SCENE_HYRULE_FIELD;
      gSaveContext.save.info.horseData.pos.x = -1840;
-@@ -655,15 +660,15 @@ void Sram_WriteSave(UNUSED SramContext* sramCtx) {
+@@ -570,7 +586,7 @@ void Sram_OpenSave(SramContext* sramCtx) {
+     }
+ 
+     // if zelda cutscene has been watched but lullaby was not obtained, restore cutscene and take away letter
+-    if (GET_EVENTCHKINF(EVENTCHKINF_OBTAINED_ZELDAS_LETTER) && !CHECK_QUEST_ITEM(QUEST_SONG_LULLABY)) {
++    if (GET_EVENTCHKINF(EVENTCHKINF_OBTAINED_ZELDAS_LETTER) && !Randomizer_IsSongLocationCollected(ITEM_SONG_LULLABY)) {
+         i = gSaveContext.save.info.eventChkInf[EVENTCHKINF_INDEX_OBTAINED_ZELDAS_LETTER];
+         i &= ~EVENTCHKINF_MASK(EVENTCHKINF_OBTAINED_ZELDAS_LETTER);
+         gSaveContext.save.info.eventChkInf[EVENTCHKINF_INDEX_OBTAINED_ZELDAS_LETTER] = i;
+@@ -642,7 +658,9 @@ void Sram_WriteSave(UNUSED SramContext* sramCtx) {
+         checksum += *ptr++;
+     }
+ 
+-    offset = gSramSlotOffsets[gSaveContext.fileNum];
++    // The backup goes first: it may hold the other file, so the file being saved has to stay whole until the backup
++    // is this file's again.
++    offset = gSramSlotOffsets[BACKUP_SLOT];
+     SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000) + offset, &gSaveContext, SLOT_SIZE);
+ 
+     ptr = (u16*)&gSaveContext;
+@@ -655,15 +673,15 @@ void Sram_WriteSave(UNUSED SramContext* sramCtx) {
          checksum += *ptr++;
      }
  
 -    offset = gSramSlotOffsets[gSaveContext.fileNum + 3];
-+    offset = gSramSlotOffsets[gSaveContext.fileNum + 2];
++    offset = gSramSlotOffsets[gSaveContext.fileNum];
      SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000) + offset, &gSaveContext, SLOT_SIZE);
  }
  
@@ -85,8 +142,16 @@ index 1aa61d095..edc660a41 100644
   */
  void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCtx) {
      u16 i;
-@@ -681,7 +686,7 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
+@@ -679,9 +697,15 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
+     bzero(sramCtx->readBuff, SRAM_SIZE);
+     SRAM_READ(OS_K1_TO_PHYSICAL(0xA8000000), sramCtx->readBuff, SRAM_SIZE);
  
++    // Slots that are not this version's would fail the checksum here and be replaced, and their owner could no
++    // longer continue its saves.
++    if (Sram_GetFormat(sramCtx) >= SRAM_FORMAT_OLDER) {
++        return;
++    }
++
      dayTime = ((void)0, gSaveContext.save.dayTime);
  
 -    for (slotNum = 0; slotNum < 3; slotNum++) {
@@ -94,39 +159,49 @@ index 1aa61d095..edc660a41 100644
          offset = gSramSlotOffsets[slotNum];
          PRINTF(T("ぽいんと＝%x(%d)    SAVE_MAX=%d\n", "Point=%x(%d)    SAVE_MAX=%d\n"), offset, gSaveContext.fileNum,
                 sizeof(Save));
-@@ -709,7 +714,7 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
+@@ -709,7 +733,7 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
          if (newChecksum != oldChecksum) {
              // checksum didnt match, try backup save
              PRINTF("ＥＲＲＯＲ！！！ ＝ %x(%d)\n", gSramSlotOffsets[slotNum], slotNum);
 -            offset = gSramSlotOffsets[slotNum + 3];
-+            offset = gSramSlotOffsets[slotNum + 2];
++            offset = gSramSlotOffsets[BACKUP_SLOT];
              MemCopy(&gSaveContext, sramCtx->readBuff + offset, sizeof(Save));
  
              oldChecksum = gSaveContext.save.info.checksum.value;
-@@ -733,7 +738,7 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
+@@ -731,9 +755,12 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
+                      "\n(B) SAVE checksum calculation  j=%x  mmm=%x  "),
+                    newChecksum, oldChecksum);
  
-             if (newChecksum != oldChecksum) {
+-            if (newChecksum != oldChecksum) {
++            // The sum cleared this, and the restored file needs it to pass its next load.
++            gSaveContext.save.info.checksum.value = oldChecksum;
++
++            if (newChecksum != oldChecksum || Sram_GetBackupOwner(sramCtx) != slotNum) {
                  // backup save didnt work, make new save
 -                PRINTF("ＥＲＲＯＲ！！！ ＝ %x(%d+3)\n", gSramSlotOffsets[slotNum + 3], slotNum);
-+                PRINTF("ＥＲＲＯＲ！！！ ＝ %x(%d+3)\n", gSramSlotOffsets[slotNum + 2], slotNum);
++                PRINTF("ＥＲＲＯＲ！！！ ＝ %x(%d+3)\n", gSramSlotOffsets[BACKUP_SLOT], slotNum);
                  bzero(&gSaveContext.save.entranceIndex, sizeof(s32));
                  bzero(&gSaveContext.save.linkAge, sizeof(s32));
                  bzero(&gSaveContext.save.cutsceneIndex, sizeof(s32));
-@@ -780,11 +785,11 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
+@@ -780,16 +807,11 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
                  gSaveContext.save.info.checksum.value = newChecksum;
                  PRINTF("\nCheck_Sum=%x(%x)\n", gSaveContext.save.info.checksum.value, newChecksum);
  
 -                i = gSramSlotOffsets[slotNum + 3];
-+                i = gSramSlotOffsets[slotNum + 2];
-                 SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000) + i, &gSaveContext, SLOT_SIZE);
- 
+-                SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000) + i, &gSaveContext, SLOT_SIZE);
+-
                  //! @bug The ??= below is interpreted as a trigraph for # by IDO
 -                PRINTF("??????=%x,%x,%x,%x,%x,%x\n", gSaveContext.save.info.playerData.newf[0],
 +                PRINTF("?????? =%x,%x,%x,%x,%x,%x\n", gSaveContext.save.info.playerData.newf[0],
                         gSaveContext.save.info.playerData.newf[1], gSaveContext.save.info.playerData.newf[2],
                         gSaveContext.save.info.playerData.newf[3], gSaveContext.save.info.playerData.newf[4],
                         gSaveContext.save.info.playerData.newf[5]);
-@@ -811,41 +816,37 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
+-                PRINTF(T("\nぽいんと＝%x(%d+3)  check_sum=%x(%x)\n", "\npoints=%x(%d+3) check_sum=%x(%x)\n"), i,
+-                       slotNum, gSaveContext.save.info.checksum.value, newChecksum);
+             }
+ 
+             i = gSramSlotOffsets[slotNum];
+@@ -811,41 +833,41 @@ void Sram_VerifyAndLoadAllSaves(FileSelectState* fileSelect, SramContext* sramCt
  
      MemCopy(&fileSelect->deaths[0], sramCtx->readBuff + SLOT_OFFSET(0) + DEATHS, sizeof(fileSelect->deaths[0]));
      MemCopy(&fileSelect->deaths[1], sramCtx->readBuff + SLOT_OFFSET(1) + DEATHS, sizeof(fileSelect->deaths[0]));
@@ -135,17 +210,17 @@ index 1aa61d095..edc660a41 100644
 -    MemCopy(&fileSelect->fileNames[0], sramCtx->readBuff + SLOT_OFFSET(0) + NAME, sizeof(fileSelect->fileNames[0]));
 -    MemCopy(&fileSelect->fileNames[1], sramCtx->readBuff + SLOT_OFFSET(1) + NAME, sizeof(fileSelect->fileNames[0]));
 -    MemCopy(&fileSelect->fileNames[2], sramCtx->readBuff + SLOT_OFFSET(2) + NAME, sizeof(fileSelect->fileNames[0]));
-+    MemCopy(&fileSelect->fileNames[0], sramCtx->readBuff + SLOT_OFFSET(0) + NAME, sizeof(fileSelect->fileNames[0]) - (sizeof(fileSelect->fileNames[0][0]) * 2));
-+    MemCopy(&fileSelect->fileNames[1], sramCtx->readBuff + SLOT_OFFSET(1) + NAME, sizeof(fileSelect->fileNames[0]) - (sizeof(fileSelect->fileNames[0][0]) * 2));
++    MemCopy(&fileSelect->fileNames[0], sramCtx->readBuff + SLOT_OFFSET(0) + NAME,
++            sizeof(fileSelect->fileNames[0]) - (sizeof(fileSelect->fileNames[0][0]) * 2));
++    MemCopy(&fileSelect->fileNames[1], sramCtx->readBuff + SLOT_OFFSET(1) + NAME,
++            sizeof(fileSelect->fileNames[0]) - (sizeof(fileSelect->fileNames[0][0]) * 2));
  
      MemCopy(&fileSelect->healthCapacities[0], sramCtx->readBuff + SLOT_OFFSET(0) + HEALTH_CAP,
--            sizeof(fileSelect->healthCapacities[0]));
-+           sizeof(fileSelect->healthCapacities[0]));
+             sizeof(fileSelect->healthCapacities[0]));
      MemCopy(&fileSelect->healthCapacities[1], sramCtx->readBuff + SLOT_OFFSET(1) + HEALTH_CAP,
--            sizeof(fileSelect->healthCapacities[0]));
+             sizeof(fileSelect->healthCapacities[0]));
 -    MemCopy(&fileSelect->healthCapacities[2], sramCtx->readBuff + SLOT_OFFSET(2) + HEALTH_CAP,
 -            sizeof(fileSelect->healthCapacities[0]));
-+           sizeof(fileSelect->healthCapacities[0]));
  
      MemCopy(&fileSelect->questItems[0], sramCtx->readBuff + SLOT_OFFSET(0) + QUEST, sizeof(fileSelect->questItems[0]));
      MemCopy(&fileSelect->questItems[1], sramCtx->readBuff + SLOT_OFFSET(1) + QUEST, sizeof(fileSelect->questItems[0]));
@@ -167,8 +242,10 @@ index 1aa61d095..edc660a41 100644
  
 -    PRINTF("f_64dd=%d, %d, %d\n", fileSelect->n64ddFlags[0], fileSelect->n64ddFlags[1], fileSelect->n64ddFlags[2]);
 -    PRINTF("heart_status=%d, %d, %d\n", fileSelect->defense[0], fileSelect->defense[1], fileSelect->defense[2]);
-+    MemCopy(&fileSelect->seed[0], sramCtx->readBuff + SLOT_OFFSET(0) + offsetof(SaveContext, save.randomizer.seed), sizeof(fileSelect->seed[0]));
-+    MemCopy(&fileSelect->seed[1], sramCtx->readBuff + SLOT_OFFSET(1) + offsetof(SaveContext, save.randomizer.seed), sizeof(fileSelect->seed[0]));
++    MemCopy(&fileSelect->seed[0], sramCtx->readBuff + SLOT_OFFSET(0) + offsetof(SaveContext, save.randomizer.seed),
++            sizeof(fileSelect->seed[0]));
++    MemCopy(&fileSelect->seed[1], sramCtx->readBuff + SLOT_OFFSET(1) + offsetof(SaveContext, save.randomizer.seed),
++            sizeof(fileSelect->seed[0]));
 +    PRINTF("seed=%d, %d\n", fileSelect->seed[0], fileSelect->seed[1]);
 +
 +    PRINTF("f_64dd=%d, %d\n", fileSelect->n64ddFlags[0], fileSelect->n64ddFlags[1]);
@@ -179,61 +256,199 @@ index 1aa61d095..edc660a41 100644
  #endif
  }
  
-@@ -920,8 +921,8 @@ void Sram_InitSave(FileSelectState* fileSelect, SramContext* sramCtx) {
+@@ -920,10 +942,6 @@ void Sram_InitSave(FileSelectState* fileSelect, SramContext* sramCtx) {
      PRINTF("I=%x no=%d\n", offset, gSaveContext.fileNum);
      MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
  
 -    offset = gSramSlotOffsets[gSaveContext.fileNum + 3];
 -    PRINTF("I=%x no=%d\n", offset, gSaveContext.fileNum + 3);
-+    offset = gSramSlotOffsets[gSaveContext.fileNum + 2];
-+    PRINTF("I=%x no=%d\n", offset, gSaveContext.fileNum + 2);
-     MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
- 
+-    MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
+-
      SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000), sramCtx->readBuff, SRAM_SIZE);
-@@ -934,15 +935,14 @@ void Sram_InitSave(FileSelectState* fileSelect, SramContext* sramCtx) {
+ 
+     PRINTF(T("ＳＡＶＥ終了\n", "SAVE end\n"));
+@@ -934,7 +952,7 @@ void Sram_InitSave(FileSelectState* fileSelect, SramContext* sramCtx) {
  
      MemCopy(&fileSelect->deaths[gSaveContext.fileNum], sramCtx->readBuff + j + DEATHS, sizeof(fileSelect->deaths[0]));
      MemCopy(&fileSelect->fileNames[gSaveContext.fileNum], sramCtx->readBuff + j + NAME,
 -            sizeof(fileSelect->fileNames[0]));
-+           sizeof(fileSelect->fileNames[0]) - sizeof(fileSelect->fileNames[0][0]) * 2);
++            sizeof(fileSelect->fileNames[0]) - sizeof(fileSelect->fileNames[0][0]) * 2);
      MemCopy(&fileSelect->healthCapacities[gSaveContext.fileNum], sramCtx->readBuff + j + HEALTH_CAP,
--            sizeof(fileSelect->healthCapacities[0]));
-+           sizeof(fileSelect->healthCapacities[0]));
+             sizeof(fileSelect->healthCapacities[0]));
      MemCopy(&fileSelect->questItems[gSaveContext.fileNum], sramCtx->readBuff + j + QUEST,
--            sizeof(fileSelect->questItems[0]));
-+           sizeof(fileSelect->questItems[0]));
-     MemCopy(&fileSelect->n64ddFlags[gSaveContext.fileNum], sramCtx->readBuff + j + N64DD,
--            sizeof(fileSelect->n64ddFlags[0]));
--    MemCopy(&fileSelect->defense[gSaveContext.fileNum], sramCtx->readBuff + j + DEFENSE,
--            sizeof(fileSelect->defense[0]));
-+           sizeof(fileSelect->n64ddFlags[0]));
-+    MemCopy(&fileSelect->defense[gSaveContext.fileNum], sramCtx->readBuff + j + DEFENSE, sizeof(fileSelect->defense[0]));
- #if OOT_PAL
-     MemCopy(&fileSelect->health[gSaveContext.fileNum], sramCtx->readBuff + j + HEALTH, sizeof(fileSelect->health[0]));
- #endif
-@@ -966,7 +966,7 @@ void Sram_EraseSave(FileSelectState* fileSelect, SramContext* sramCtx) {
+@@ -959,6 +977,14 @@ void Sram_EraseSave(FileSelectState* fileSelect, SramContext* sramCtx) {
+ 
+     Sram_InitNewSave();
+ 
++    // The backup is emptied too, or a power cut while a new file is created in this slot would restore the old one.
++    // Writing only `Save` keeps the `fileNum` stored after it, which marks the backup as this file's.
++    if (Sram_GetBackupOwner(sramCtx) == fileSelect->selectedFileIndex) {
++        offset = gSramSlotOffsets[BACKUP_SLOT];
++        MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
++        SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000) + offset, &gSaveContext, sizeof(Save));
++    }
++
+     offset = gSramSlotOffsets[fileSelect->selectedFileIndex];
+     MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
+     SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000) + offset, &gSaveContext, SLOT_SIZE);
+@@ -966,10 +992,6 @@ void Sram_EraseSave(FileSelectState* fileSelect, SramContext* sramCtx) {
      MemCopy(&fileSelect->n64ddFlags[fileSelect->selectedFileIndex], sramCtx->readBuff + offset + N64DD,
              sizeof(fileSelect->n64ddFlags[0]));
  
 -    offset = gSramSlotOffsets[fileSelect->selectedFileIndex + 3];
-+    offset = gSramSlotOffsets[fileSelect->selectedFileIndex + 2];
-     MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
-     SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000) + offset, &gSaveContext, SLOT_SIZE);
+-    MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
+-    SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000) + offset, &gSaveContext, SLOT_SIZE);
+-
+     PRINTF(T("ＣＬＥＡＲ終了\n", "CLEAR END\n"));
+ }
  
-@@ -986,7 +986,7 @@ void Sram_CopySave(FileSelectState* fileSelect, SramContext* sramCtx) {
+@@ -986,9 +1008,6 @@ void Sram_CopySave(FileSelectState* fileSelect, SramContext* sramCtx) {
      offset = gSramSlotOffsets[fileSelect->copyDestFileIndex];
      MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
  
 -    offset = gSramSlotOffsets[fileSelect->copyDestFileIndex + 3];
-+    offset = gSramSlotOffsets[fileSelect->copyDestFileIndex + 2];
-     MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
- 
+-    MemCopy(sramCtx->readBuff + offset, &gSaveContext, sizeof(Save));
+-
      SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000), sramCtx->readBuff, SRAM_SIZE);
-@@ -1044,6 +1044,7 @@ void Sram_InitSram(UNUSED_NDEBUG GameState* gameState, SramContext* sramCtx) {
+ 
+     offset = gSramSlotOffsets[fileSelect->copyDestFileIndex];
+@@ -1005,6 +1024,7 @@ void Sram_CopySave(FileSelectState* fileSelect, SramContext* sramCtx) {
+             sizeof(fileSelect->n64ddFlags[0]));
+     MemCopy(&fileSelect->defense[fileSelect->copyDestFileIndex], sramCtx->readBuff + offset + DEFENSE,
+             sizeof(fileSelect->defense[0]));
++    fileSelect->seed[fileSelect->copyDestFileIndex] = gSaveContext.save.randomizer.seed;
+ #if OOT_PAL
+     MemCopy(&fileSelect->health[fileSelect->copyDestFileIndex], (sramCtx->readBuff + offset) + HEALTH,
+             sizeof(fileSelect->health[0]));
+@@ -1022,36 +1042,120 @@ void Sram_WriteSramHeader(SramContext* sramCtx) {
+     SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000), sramCtx->readBuff, SRAM_HEADER_SIZE);
+ }
+ 
++SramFormat Sram_GetFormat(SramContext* sramCtx) {
++    const u8* magic = &sSramDefaultHeader[SRAM_HEADER_MAGIC];
++    u32 version = ((u32)magic[0] << 24) | (magic[1] << 16) | (magic[2] << 8) | magic[3];
++
++    // Scanning everything ahead of the first slot finds the magic of a version that keeps it somewhere else.
++    for (size_t textOffset = SRAM_MAGIC_NUMBERS_SIZE; textOffset <= SLOT_OFFSET(0) - SRAM_MAGIC_TEXT_SIZE;
++         textOffset++) {
++        const u8* found = &sramCtx->readBuff[textOffset - SRAM_MAGIC_NUMBERS_SIZE];
++        size_t matched = 0;
++
++        while (matched < SRAM_MAGIC_TEXT_SIZE &&
++               found[SRAM_MAGIC_NUMBERS_SIZE + matched] == magic[SRAM_MAGIC_NUMBERS_SIZE + matched]) {
++            matched++;
++        }
++        if (matched < SRAM_MAGIC_TEXT_SIZE) {
++            continue;
++        }
++
++        u32 foundVersion = ((u32)found[0] << 24) | (found[1] << 16) | (found[2] << 8) | found[3];
++
++        // The base game and 1.x share these numbers, which would compare as newer below.
++        if (foundVersion == 0x98091021) {
++            return SRAM_FORMAT_OLDER;
++        }
++        if (foundVersion == version && textOffset == SRAM_HEADER_MAGIC + SRAM_MAGIC_NUMBERS_SIZE) {
++            return SRAM_FORMAT_CURRENT;
++        }
++        if ((foundVersion >> 8) == (version >> 8)) {
++            return SRAM_FORMAT_STALE_HEADER;
++        }
++        return ((foundVersion >> 8) < (version >> 8)) ? SRAM_FORMAT_OLDER : SRAM_FORMAT_NEWER;
++    }
++
++    // A save file that was never written holds one fill byte throughout. Anything else without the magic is most
++    // likely another game's save under a reused ROM name.
++    const u32* words = (const u32*)sramCtx->readBuff;
++
++    if (words[0] != 0x00000000 && words[0] != 0xFFFFFFFF) {
++        return SRAM_FORMAT_OTHER_GAME;
++    }
++    for (size_t i = 1; i < SRAM_SIZE / sizeof(u32); i++) {
++        if (words[i] != words[0]) {
++            return SRAM_FORMAT_OTHER_GAME;
++        }
++    }
++
++    return SRAM_FORMAT_STALE_HEADER;
++}
++
++// 1.x has the base game's magic numbers, so only its slots tell them apart. Its save is larger than this version's,
++// which puts its second file somewhere else.
++#define V1_SLOT_OFFSET(index) (0x22 + ((index) * 0x1708))
++
++const u8* Sram_GetOlderVersionName(SramContext* sramCtx, size_t slotNum) {
++    static const char sNewf[] = { 'Z', 'E', 'L', 'D', 'A', 'Z' };
++    const u8* slot = &sramCtx->readBuff[V1_SLOT_OFFSET(slotNum)];
++
++    if (Sram_GetFormat(sramCtx) != SRAM_FORMAT_OLDER) {
++        return NULL;
++    }
++    for (size_t i = 0; i < sizeof(sNewf); i++) {
++        if (slot[offsetof(SaveContext, save.info.playerData.newf) + i] != sNewf[i]) {
++            return NULL;
++        }
++    }
++
++    return &slot[NAME];
++}
++
++void Sram_Reset(FileSelectState* fileSelect, SramContext* sramCtx) {
++    // Nothing of the old data may stay: a slot of another version can pass this version's checksum.
++    bzero(sramCtx->readBuff, SRAM_SIZE);
++    MemCopy(sramCtx->readBuff, sSramDefaultHeader, sizeof(sSramDefaultHeader));
++    SRAM_WRITE(OS_K1_TO_PHYSICAL(0xA8000000), sramCtx->readBuff, SRAM_SIZE);
++
++    Sram_VerifyAndLoadAllSaves(fileSelect, sramCtx);
++}
++
+ void Sram_InitSram(UNUSED_NDEBUG GameState* gameState, SramContext* sramCtx) {
+-    u16 i;
++    UNUSED_NDEBUG u16 i;
+ 
+     PRINTF("sram_initialize( Game *game, Sram *sram )\n");
+     SRAM_READ(OS_K1_TO_PHYSICAL(0xA8000000), sramCtx->readBuff, SRAM_SIZE);
+ 
+-    for (i = 0; i < ARRAY_COUNTU(sSramDefaultHeader) - SRAM_HEADER_MAGIC; i++) {
+-        if (sSramDefaultHeader[i + SRAM_HEADER_MAGIC] != sramCtx->readBuff[i + SRAM_HEADER_MAGIC]) {
+-            PRINTF(T("ＳＲＡＭ破壊！！！！！！\n", "SRAM destruction!!!!!!\n"));
++    SramFormat format = Sram_GetFormat(sramCtx);
++    if (format != SRAM_FORMAT_CURRENT) {
++        PRINTF(T("ＳＲＡＭ破壊！！！！！！\n", "SRAM destruction!!!!!!\n"));
+ #if PLATFORM_GC && OOT_PAL
+-            gSaveContext.language = sramCtx->readBuff[SRAM_HEADER_LANGUAGE];
++        gSaveContext.language = SRAM_HEADER_GET(sramCtx, SRAM_HEADER_LANGUAGE);
+ #endif
+ 
+-            MemCopy(sramCtx->readBuff, sSramDefaultHeader, sizeof(sSramDefaultHeader));
++        MemCopy(sramCtx->readBuff, sSramDefaultHeader, sizeof(sSramDefaultHeader));
+ 
+ #if PLATFORM_GC && OOT_PAL
+-            sramCtx->readBuff[SRAM_HEADER_LANGUAGE] = gSaveContext.language;
++        SRAM_HEADER_SET(sramCtx, SRAM_HEADER_LANGUAGE, gSaveContext.language);
+ #endif
++        // Someone else's header stays on the cartridge so its owner still recognizes its saves; the default settings
++        // are only used from the buffer.
++        if (format < SRAM_FORMAT_OLDER) {
+             Sram_WriteSramHeader(sramCtx);
          }
      }
  
-+    gSaveContext.quicktextSetting = sramCtx->readBuff[SRAM_HEADER_QUICKTEXT] & 1;
-     gSaveContext.soundSetting = sramCtx->readBuff[SRAM_HEADER_SOUND] & 3;
-     gSaveContext.zTargetSetting = sramCtx->readBuff[SRAM_HEADER_Z_TARGET] & 1;
+-    gSaveContext.soundSetting = sramCtx->readBuff[SRAM_HEADER_SOUND] & 3;
+-    gSaveContext.zTargetSetting = sramCtx->readBuff[SRAM_HEADER_Z_TARGET] & 1;
++    gSaveContext.quicktextSetting = SRAM_HEADER_GET(sramCtx, SRAM_HEADER_QUICKTEXT);
++    gSaveContext.fastPushSetting = SRAM_HEADER_GET(sramCtx, SRAM_HEADER_FAST_PUSH);
++    gSaveContext.naviOnCUpSetting = SRAM_HEADER_GET(sramCtx, SRAM_HEADER_NAVI_ON_C_UP);
++    gSaveContext.soundSetting = SRAM_HEADER_GET(sramCtx, SRAM_HEADER_SOUND);
++    gSaveContext.zTargetSetting = SRAM_HEADER_GET(sramCtx, SRAM_HEADER_Z_TARGET);
  
+ #if OOT_PAL
+-    gSaveContext.language = sramCtx->readBuff[SRAM_HEADER_LANGUAGE];
++    gSaveContext.language = SRAM_HEADER_GET(sramCtx, SRAM_HEADER_LANGUAGE);
+     if (gSaveContext.language >= LANGUAGE_MAX) {
+         gSaveContext.language = LANGUAGE_ENG;
+-        sramCtx->readBuff[SRAM_HEADER_LANGUAGE] = gSaveContext.language;
++        SRAM_HEADER_SET(sramCtx, SRAM_HEADER_LANGUAGE, gSaveContext.language);
+         Sram_WriteSramHeader(sramCtx);
+     }
+ #endif

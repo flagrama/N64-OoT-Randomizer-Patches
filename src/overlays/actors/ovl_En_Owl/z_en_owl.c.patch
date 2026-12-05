@@ -1,0 +1,148 @@
+diff --git a/src/overlays/actors/ovl_En_Owl/z_en_owl.c b/src/overlays/actors/ovl_En_Owl/z_en_owl.c
+index 889d7a23b..63be1f648 100644
+--- a/src/overlays/actors/ovl_En_Owl/z_en_owl.c
++++ b/src/overlays/actors/ovl_En_Owl/z_en_owl.c
+@@ -7,6 +7,7 @@
+ #include "z_en_owl.h"
+ 
+ #include "libc64/qrand.h"
++#include "controller.h"
+ #include "gfx.h"
+ #include "gfx_setupdl.h"
+ #include "ichain.h"
+@@ -26,6 +27,7 @@
+ #include "audio.h"
+ #include "play_state.h"
+ #include "player.h"
++#include "randomizer_play.h"
+ #include "save.h"
+ 
+ #include "assets/objects/object_owl/object_owl.h"
+@@ -153,6 +155,21 @@ void EnOwl_Init(Actor* thisx, PlayState* play) {
+         owlType = OWL_OUTSIDE_KOKIRI;
+         switchFlag = 0x20;
+     }
++    if (gSaveContext.save.randomizer.generated && (switchFlag == 0x3F)) {
++        // Their scenes give these owls no switch flag, so they keep coming back
++        switch (owlType) {
++            case OWL_KAKARIKO:
++                switchFlag = 0x0D;
++                break;
++            case OWL_HYLIA_GERUDO:
++                switchFlag = 0x0A;
++                break;
++            case OWL_ZORA_RIVER:
++                switchFlag = 0x0B;
++                break;
++        }
++        this->actor.params = (owlType << 6) | switchFlag;
++    }
+     PRINTF(VT_FGCOL(CYAN) T(" 会話フクロウ %4x no = %d, sv = %d\n", " conversation owl %4x no = %d, sv = %d\n") VT_RST,
+            this->actor.params, owlType, switchFlag);
+ 
+@@ -225,7 +242,8 @@ void EnOwl_Init(Actor* thisx, PlayState* play) {
+             this->actionFunc = func_80ACB3E0;
+             break;
+         case OWL_LOST_WOODS_PRESARIA:
+-            if (!CHECK_QUEST_ITEM(QUEST_SONG_LULLABY)) {
++            if (!Randomizer_IsSongLocationCollected(ITEM_SONG_LULLABY) ||
++                (gSaveContext.save.randomizer.generated && Randomizer_IsSongLocationCollected(ITEM_SONG_SARIA))) {
+                 PRINTF(T("フクロウ退避\n", "Owl evacuation\n"));
+                 Actor_Kill(&this->actor);
+                 return;
+@@ -233,7 +251,7 @@ void EnOwl_Init(Actor* thisx, PlayState* play) {
+             this->actionFunc = EnOwl_WaitLWPreSaria;
+             break;
+         case OWL_LOST_WOODS_POSTSARIA:
+-            if (!CHECK_QUEST_ITEM(QUEST_SONG_SARIA)) {
++            if (!Randomizer_IsSongLocationCollected(ITEM_SONG_SARIA)) {
+                 PRINTF(T("フクロウ退避\n", "Owl evacuation\n"));
+                 Actor_Kill(&this->actor);
+                 return;
+@@ -270,6 +288,8 @@ void EnOwl_LookAtLink(EnOwl* this, PlayState* play) {
+         Math_Vec3f_Yaw(&this->actor.world.pos, &player->actor.world.pos);
+ }
+ 
++#define OWL_ACTION_FLAG_TALKING 0x100
++
+ /**
+  * Checks if link is within `targetDist` units, initialize the camera for the owl.
+  * returns 0 if the link is not within `targetDistance`, returns 1 once link is within
+@@ -293,6 +313,7 @@ s32 EnOwl_CheckInitTalk(EnOwl* this, PlayState* play, u16 textId, f32 targetDist
+             }
+         }
+         this->subCamId = OnePointCutscene_Init(play, 8700, timer, &this->actor, CAM_ID_MAIN);
++        this->actionFlags |= OWL_ACTION_FLAG_TALKING;
+         return true;
+     } else {
+         this->actor.textId = textId;
+@@ -307,6 +328,7 @@ s32 EnOwl_CheckInitTalk(EnOwl* this, PlayState* play, u16 textId, f32 targetDist
+ 
+ s32 func_80ACA558(EnOwl* this, PlayState* play, u16 textId) {
+     if (Actor_TalkOfferAccepted(&this->actor, play)) {
++        this->actionFlags |= OWL_ACTION_FLAG_TALKING;
+         return true;
+     } else {
+         this->actor.textId = textId;
+@@ -583,7 +605,7 @@ void EnOwl_WaitZoraRiver(EnOwl* this, PlayState* play) {
+ 
+     EnOwl_LookAtLink(this, play);
+ 
+-    if (CHECK_QUEST_ITEM(QUEST_SONG_SARIA)) {
++    if (Randomizer_IsSongLocationCollected(ITEM_SONG_SARIA)) {
+         if (CHECK_QUEST_ITEM(QUEST_SONG_LULLABY)) {
+             textId = 0x4031;
+         } else {
+@@ -1092,6 +1114,44 @@ s32 func_80ACC624(EnOwl* this, PlayState* play) {
+     }
+ }
+ 
++static void EnOwl_SkippedTalk(EnOwl* this, PlayState* play) {
++    if (Actor_TextboxIsClosing(&this->actor, play)) {
++        // Left to finish, the camera holds the player while it watches the owl leave
++        OnePointCutscene_EndCutscene(play, this->subCamId);
++        SEQCMD_STOP_SEQUENCE(SEQ_PLAYER_FANFARE, 0);
++        this->actor.flags &= ~ACTOR_FLAG_TALK_OFFER_AUTO_ACCEPTED;
++
++        if ((this->unk_3EE & 0x3F) != 0) {
++            this->actionFlags &= ~2;
++            func_80ACA71C(this);
++        }
++
++        this->actionFunc = func_80ACA690;
++    }
++}
++
++static void EnOwl_UpdateTalkSkip(EnOwl* this, PlayState* play) {
++    if (!(this->actionFlags & OWL_ACTION_FLAG_TALKING)) {
++        return;
++    }
++
++    bool skipped = Cutscene_PollInstantSkip(play);
++
++    if (skipped) {
++        Message_CloseTextbox(play);
++
++        // Only the owls that call out to the player have the camera to end
++        if (this->actor.flags & ACTOR_FLAG_TALK_OFFER_AUTO_ACCEPTED) {
++            this->actionFunc = EnOwl_SkippedTalk;
++        }
++    }
++
++    if (skipped || Actor_TextboxIsClosing(&this->actor, play)) {
++        this->actionFlags &= ~OWL_ACTION_FLAG_TALKING;
++        Cutscene_SetSkippable(play, false);
++    }
++}
++
+ void EnOwl_Update(Actor* thisx, PlayState* play) {
+     STACK_PAD(s32);
+     EnOwl* this = (EnOwl*)thisx;
+@@ -1102,6 +1162,7 @@ void EnOwl_Update(Actor* thisx, PlayState* play) {
+     Actor_UpdateBgCheckInfo(play, &this->actor, 10.0f, 10.0f, 10.0f, UPDBGCHECKINFO_FLAG_0 | UPDBGCHECKINFO_FLAG_2);
+     this->unk_410(this);
+     this->actionFlags &= ~8;
++    EnOwl_UpdateTalkSkip(this, play);
+     this->actionFunc(this, play);
+     if (this->actor.update == NULL) {
+         PRINTF(T("フクロウ消滅!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n",

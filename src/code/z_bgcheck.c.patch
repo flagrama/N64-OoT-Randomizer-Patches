@@ -1,0 +1,27 @@
+diff --git a/src/code/z_bgcheck.c b/src/code/z_bgcheck.c
+index a10f46184..eb6a6a247 100644
+--- a/src/code/z_bgcheck.c
++++ b/src/code/z_bgcheck.c
+@@ -13,6 +13,7 @@
+ #include "bgcheck.h"
+ #include "play_state.h"
+ #include "player.h"
++#include "save.h"
+ #include "skin_matrix.h"
+ 
+ #pragma increment_block_number "ntsc-1.0:136 ntsc-1.1:136 ntsc-1.2:136"
+@@ -3034,9 +3035,12 @@ void DynaPoly_AddBgActorToLookup(UNUSED PlayState* play, DynaCollisionContext* d
+ 
+             DynaSSNodeList_SetSSListHead(&dyna->polyNodes, &dyna->bgActors[bgId].dynaLookup.floor, &polyId);
+         } else if (newNormal.y < -0.8f) {
+-            s16 polyId = *polyStartIndex + i;
++            if (!gSaveContext.save.randomizer.generated ||
++                !(dyna->bgActorFlags[bgId] & BGACTOR_CEILING_COLLISION_DISABLED)) {
++                s16 polyId = *polyStartIndex + i;
+ 
+-            DynaSSNodeList_SetSSListHead(&dyna->polyNodes, &dyna->bgActors[bgId].dynaLookup.ceiling, &polyId);
++                DynaSSNodeList_SetSSListHead(&dyna->polyNodes, &dyna->bgActors[bgId].dynaLookup.ceiling, &polyId);
++            }
+         } else {
+             s16 polyId = *polyStartIndex + i;
+ 

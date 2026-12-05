@@ -1,0 +1,14 @@
+diff --git a/src/overlays/actors/ovl_Bg_Relay_Objects/z_bg_relay_objects.c b/src/overlays/actors/ovl_Bg_Relay_Objects/z_bg_relay_objects.c
+index 49a00b745..99c36042d 100644
+--- a/src/overlays/actors/ovl_Bg_Relay_Objects/z_bg_relay_objects.c
++++ b/src/overlays/actors/ovl_Bg_Relay_Objects/z_bg_relay_objects.c
+@@ -129,7 +129,8 @@ void func_808A90F4(BgRelayObjects* this, PlayState* play) {
+     if (Flags_GetSwitch(play, this->switchFlag)) {
+         if (this->timer != 0) {
+             Actor_PlaySfx(&this->dyna.actor, NA_SE_EV_SLIDE_DOOR_OPEN);
+-            if (INV_CONTENT(ITEM_HOOKSHOT) != ITEM_NONE) {
++            if (gSaveContext.save.randomizer.shuffleChests ? Flags_GetClear(play, 4)
++                                                           : INV_CONTENT(ITEM_HOOKSHOT) != ITEM_NONE) {
+                 this->timer = 120;
+             } else {
+                 this->timer = 160;

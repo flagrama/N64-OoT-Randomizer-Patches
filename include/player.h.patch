@@ -1,0 +1,21 @@
+diff --git a/include/player.h b/include/player.h
+index e1fdb0887..926b0ab1b 100644
+--- a/include/player.h
++++ b/include/player.h
+@@ -838,7 +838,7 @@ typedef struct Player {
+     /* 0x042D */ s8 doorDirection;
+     /* 0x042E */ s16 doorTimer;
+     /* 0x0430 */ Actor* doorActor;
+-    /* 0x0434 */ s8 getItemId;
++    /* 0x0434 */ s16 getItemId;
+     /* 0x0436 */ u16 getItemDirection;
+     /* 0x0438 */ Actor* interactRangeActor;
+     /* 0x043C */ s8 mountSide;
+@@ -1038,6 +1038,7 @@ s32 Player_OverrideLimbDrawGameplayCrawling(struct PlayState* play, s32 limbInde
+                                             void* thisx);
+ u8 Player_UpdateWeaponInfo(struct PlayState* play, ColliderQuad* collider, WeaponInfo* weaponInfo, Vec3f* newPosA, Vec3f* newPosB);
+ void Player_DrawGetItem(struct PlayState* play, Player* this);
++bool Player_GetItemModel(s32 getItemId, s16* objectId, s16* drawId);
+ void Player_PostLimbDrawGameplay(struct PlayState* play, s32 limbIndex, Gfx** dList, Vec3s* rot, void* thisx);
+ u32 Player_InitPauseDrawData(struct PlayState* play, u8* segment, SkelAnime* skelAnime);
+ void Player_DrawPause(struct PlayState* play, u8* segment, SkelAnime* skelAnime, Vec3f* pos, Vec3s* rot, f32 scale,

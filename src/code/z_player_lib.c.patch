@@ -1,0 +1,125 @@
+diff --git a/src/code/z_player_lib.c b/src/code/z_player_lib.c
+index 6348461e7..ed33bad3b 100644
+--- a/src/code/z_player_lib.c
++++ b/src/code/z_player_lib.c
+@@ -1,10 +1,12 @@
+ #include "libc64/math64.h"
++#include "array_count.h"
+ #include "attributes.h"
+ #include "gfx.h"
+ #include "gfx_setupdl.h"
+ #include "regs.h"
+ #include "segmented_address.h"
+ #include "stack_pad.h"
++#include "sys_math3d.h"
+ #include "sys_matrix.h"
+ #include "versions.h"
+ #include "z_lib.h"
+@@ -1587,16 +1589,85 @@ void Player_CalcMeleeWeaponTipPositions(Player* this, Vec3f* tipPositions) {
+     Matrix_MultVec3f(&sMeleeWeaponTipOffsetFromLeftHand2, &tipPositions[2]);
+ }
+ 
++// The scene collision makes these targets hookable all the time, but they are only drawn through the lens.
++// Nothing in the collision data sets them apart from the targets that are always visible.
++static bool Player_IsHiddenHookshotTarget(PlayState* play, Vec3f* pos) {
++    static const Vec3s sShadowTempleTargets[][2] = {
++        { { 2458, -903, 874 }, { 2498, -903, 914 } },
++        { { 2038, -1043, 814 }, { 2078, -1003, 814 } },
++        { { 2814, -1063, 1294 }, { 2838, -1023, 1326 } },
++    };
++
++    if (play->sceneId != SCENE_SHADOW_TEMPLE) {
++        return false;
++    }
++
++    for (size_t i = 0; i < ARRAY_COUNT(sShadowTempleTargets); i++) {
++        const Vec3s* min = &sShadowTempleTargets[i][0];
++        const Vec3s* max = &sShadowTempleTargets[i][1];
++
++        if ((pos->x >= min->x - 2.0f) && (pos->x <= max->x + 2.0f) && (pos->y >= min->y - 2.0f) &&
++            (pos->y <= max->y + 2.0f) && (pos->z >= min->z - 2.0f) && (pos->z <= max->z + 2.0f)) {
++            return true;
++        }
++    }
++    return false;
++}
++
++// The hook latches onto actors through its AT collider, which the background line test knows nothing about
++static bool Player_HookshotReticleLineTest(PlayState* play, Vec3f* start, Vec3f* end, Vec3f* hitPos, bool* showLatch) {
++    CollisionCheckContext* colChkCtx = &play->colChkCtx;
++    CollisionPoly* poly;
++    s32 bgId;
++    bool hit = BgCheck_AnyLineTest3(&play->colCtx, start, end, hitPos, &poly, true, true, true, true, &bgId);
++
++    *showLatch = hit && SurfaceType_CanHookshot(&play->colCtx, poly, bgId);
++    if (*showLatch && !play->actorCtx.lensActive) {
++        DynaPolyActor* dyna = DynaPoly_GetActor(&play->colCtx, bgId);
++
++        if ((bgId == BGCHECK_SCENE) ? Player_IsHiddenHookshotTarget(play, hitPos)
++                                    : ((dyna != NULL) && (dyna->actor.flags & ACTOR_FLAG_REACT_TO_LENS))) {
++            *showLatch = false;
++        }
++    }
++    if (!hit) {
++        *hitPos = *end;
++    }
++
++    for (size_t i = 0; i < (size_t)colChkCtx->colACCount; i++) {
++        Collider* col = colChkCtx->colAC[i];
++        ColliderCylinder* cyl = (ColliderCylinder*)col;
++        Vec3f nearPos;
++        Vec3f farPos;
++
++        if ((col->shape != COLSHAPE_CYLINDER) || (col->actor == NULL) ||
++            !(col->actor->flags & ACTOR_FLAG_HOOKSHOT_PULLS_PLAYER) ||
++            ((col->actor->flags & ACTOR_FLAG_REACT_TO_LENS) && !play->actorCtx.lensActive) ||
++            ((col->acFlags & (AC_ON | AC_TYPE_PLAYER)) != (AC_ON | AC_TYPE_PLAYER)) ||
++            ((cyl->elem.acElemFlags & (ACELEM_ON | ACELEM_HOOKABLE)) != (ACELEM_ON | ACELEM_HOOKABLE)) ||
++            !(cyl->elem.acDmgInfo.dmgFlags & DMG_HOOKSHOT)) {
++            continue;
++        }
++
++        // Shortening the line to each hit leaves it ending on the nearest one
++        if (Math3D_CylVsLineSeg(&cyl->dim, start, hitPos, &nearPos, &farPos) != 0) {
++            *hitPos = nearPos;
++            *showLatch = true;
++            hit = true;
++        }
++    }
++    return hit;
++}
++
+ void Player_DrawHookshotReticle(PlayState* play, Player* this, f32 arg2) {
+     static Vec3f D_801260C8 = { -500.0f, -100.0f, 0.0f };
+-    CollisionPoly* sp9C;
+-    s32 bgId;
+     Vec3f sp8C;
+     Vec3f sp80;
+     Vec3f sp74;
+     Vec3f sp68;
+     f32 sp64;
+     f32 sp60;
++    bool showLatch;
+ 
+     D_801260C8.z = 0.0f;
+     Matrix_MultVec3f(&D_801260C8, &sp8C);
+@@ -1605,11 +1676,18 @@ void Player_DrawHookshotReticle(PlayState* play, Player* this, f32 arg2) {
+ 
+     if (1) {}
+ 
+-    if (BgCheck_AnyLineTest3(&play->colCtx, &sp8C, &sp80, &sp74, &sp9C, true, true, true, true, &bgId)) {
++    if (Player_HookshotReticleLineTest(play, &sp8C, &sp80, &sp74, &showLatch)) {
+         OPEN_DISPS(play->state.gfxCtx, "../z_player_lib.c", 2572);
+ 
+         OVERLAY_DISP = Gfx_SetupDL(OVERLAY_DISP, SETUPDL_7);
+ 
++        if (!showLatch) {
++            // The reticle's display list sets its own red primitive color, so take the color from env instead
++            gDPSetCombineLERP(OVERLAY_DISP++, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0,
++                              ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0);
++            gDPSetEnvColor(OVERLAY_DISP++, 160, 160, 160, 255);
++        }
++
+         SkinMatrix_Vec3fMtxFMultXYZW(&play->viewProjectionMtxF, &sp74, &sp68, &sp64);
+ 
+         sp60 = (sp64 < 200.0f) ? 0.08f : (sp64 / 200.0f) * 0.08f;

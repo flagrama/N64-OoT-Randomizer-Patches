@@ -1,0 +1,72 @@
+diff --git a/src/overlays/actors/ovl_Boss_Ganon/z_boss_ganon.c b/src/overlays/actors/ovl_Boss_Ganon/z_boss_ganon.c
+index c83a22780..b93d20690 100644
+--- a/src/overlays/actors/ovl_Boss_Ganon/z_boss_ganon.c
++++ b/src/overlays/actors/ovl_Boss_Ganon/z_boss_ganon.c
+@@ -583,6 +583,28 @@ void BossGanon_IntroCutscene(BossGanon* this, PlayState* play) {
+ 
+     SkelAnime_Update(&this->skelAnime);
+ 
++    // A skip lands where the rewatch starts, set up the same way
++    if (Cutscene_SkipFadedOut(play)) {
++        this->csState = 17;
++        this->csTimer = 0;
++        player->actor.world.pos.z = 20.0f;
++        Player_SetCsActionWithHaltedActors(play, &this->actor, PLAYER_CSACTION_8);
++        Interface_ChangeHudVisibilityMode(HUD_VISIBILITY_NOTHING);
++        this->useOpenHand = false;
++        Animation_MorphToLoop(&this->skelAnime, &gGanondorfStandBackwardsAnim, -5.0f);
++        this->fwork[GDF_FWORK_1] = 1000.0f;
++        this->fwork[GDF_TRIFORCE_PRIM_A] = 0.0f;
++        this->csCamFov = 60.0f;
++        BossGanon_SetIntroCsCamera(this, 11);
++        this->unk_198 = 2;
++        this->timers[2] = 110;
++        sZelda->unk_3C8 = 2;
++        gSaveContext.healthAccumulator = 0x140;
++        SEQCMD_STOP_SEQUENCE(SEQ_PLAYER_BGM_MAIN, 0);
++    }
++
++    Cutscene_SetSkippable(play, this->csState != 0 && this->csState < 17);
++
+     switch (this->csState) {
+         case 0:
+             player->actor.world.pos.x = 0.0f;
+@@ -1262,6 +1284,38 @@ void BossGanon_DeathAndTowerCutscene(BossGanon* this, PlayState* play) {
+     this->csTimer++;
+     SkelAnime_Update(&this->skelAnime);
+ 
++    // Ganondorf stays in 109 for as long as the tower top is loaded, later cutscenes there are not his to rule on
++    if (this->csState != 109) {
++        // Losing skippability at 108 is what lifts the fade of a skip that landed there
++        Cutscene_SetSkippable(play, this->csState != 0 && this->csState != 100 && this->csState != 108);
++    }
++
++    if (Cutscene_SkipFadedOut(play)) {
++        if (this->csState < 100) {
++            if (play->transitionTrigger == TRANS_TRIGGER_OFF) {
++                this->csState = 9;
++                this->csTimer = 180;
++            }
++        } else {
++            this->skelAnime.curFrame = this->skelAnime.endFrame;
++            this->whiteFillAlpha = 0.0f;
++            play->envCtx.lightBlend = 0.0f;
++
++            sZelda->actor.world.pos.x = -472.0f;
++            sZelda->actor.world.pos.y = 4102.0f;
++            sZelda->actor.world.pos.z = -200.0f;
++            sZelda->unk_3C8 = 7;
++
++            this->csCamEye.x = -380.0f;
++            this->csCamEye.y = 4154.0f;
++            this->csCamEye.z = -242.0f;
++
++            // Zelda updates before Ganondorf, the cutscene ends a frame later so she is ready when the fade lifts
++            this->csState = 108;
++            this->csTimer = 50;
++        }
++    }
++
+     switch (this->csState) {
+         case 0:
+             Cutscene_StartManual(play, &play->csCtx);

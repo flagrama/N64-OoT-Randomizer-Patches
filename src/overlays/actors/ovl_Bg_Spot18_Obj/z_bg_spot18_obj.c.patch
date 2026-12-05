@@ -1,0 +1,32 @@
+diff --git a/src/overlays/actors/ovl_Bg_Spot18_Obj/z_bg_spot18_obj.c b/src/overlays/actors/ovl_Bg_Spot18_Obj/z_bg_spot18_obj.c
+index fcc2dd522..939717394 100644
+--- a/src/overlays/actors/ovl_Bg_Spot18_Obj/z_bg_spot18_obj.c
++++ b/src/overlays/actors/ovl_Bg_Spot18_Obj/z_bg_spot18_obj.c
+@@ -234,7 +234,7 @@ void func_808B8E20(BgSpot18Obj* this, PlayState* play) {
+ }
+ 
+ void func_808B8E64(BgSpot18Obj* this) {
+-    this->unk_168 = 20;
++    this->unk_168 = gSaveContext.fastPushSetting ? 1 : 20;
+     this->actionFunc = func_808B8E7C;
+ }
+ 
+@@ -244,7 +244,7 @@ void func_808B8E7C(BgSpot18Obj* this, PlayState* play) {
+             func_808B8EE0(this);
+         }
+     } else {
+-        this->unk_168 = 20;
++        this->unk_168 = gSaveContext.fastPushSetting ? 1 : 20;
+     }
+     func_808B8E20(this, play);
+ }
+@@ -260,7 +260,8 @@ void func_808B8F08(BgSpot18Obj* this, PlayState* play) {
+     STACK_PAD(s32);
+     Player* player = GET_PLAYER(play);
+ 
+-    Math_StepToF(&this->dyna.actor.speed, 1.2f, 0.1f);
++    Math_StepToF(&this->dyna.actor.speed, gSaveContext.fastPushSetting ? 4.0f : 1.2f,
++                 gSaveContext.fastPushSetting ? 0.5f : 0.1f);
+     Actor_MoveXZGravity(&this->dyna.actor);
+     func_808B8DDC(this, play);
+ 

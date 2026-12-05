@@ -1,0 +1,14 @@
+diff --git a/src/overlays/actors/ovl_En_Fhg_Fire/z_en_fhg_fire.c b/src/overlays/actors/ovl_En_Fhg_Fire/z_en_fhg_fire.c
+index aa4422b6e..57cf9d7a3 100644
+--- a/src/overlays/actors/ovl_En_Fhg_Fire/z_en_fhg_fire.c
++++ b/src/overlays/actors/ovl_En_Fhg_Fire/z_en_fhg_fire.c
+@@ -687,7 +687,8 @@ void EnFhgFire_PhantomWarp(EnFhgFire* this, PlayState* play) {
+     }
+ 
+     PRINTF("EFC 1\n");
+-    if ((this->work[FHGFIRE_TIMER] == 0) || ((this->actor.params == FHGFIRE_WARP_EMERGE) && horse->fhgFireKillWarp)) {
++    if ((this->work[FHGFIRE_TIMER] == 0) || ((this->actor.params == FHGFIRE_WARP_EMERGE) && horse->fhgFireKillWarp) ||
++        (this->actor.params == FHGFIRE_WARP_DEATH && Cutscene_SkipFadedOut(play))) {
+         Actor_Kill(&this->actor);
+     }
+     PRINTF("EFC 2\n");

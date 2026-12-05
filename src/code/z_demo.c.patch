@@ -1,37 +1,204 @@
 diff --git a/src/code/z_demo.c b/src/code/z_demo.c
-index d9646fe32..9982e6719 100644
+index d9646fe32..761ef2ce3 100644
 --- a/src/code/z_demo.c
 +++ b/src/code/z_demo.c
-@@ -205,6 +205,7 @@ void Cutscene_DrawDebugInfo(UNUSED PlayState* play, Gfx** dlist, CutsceneContext
+@@ -39,6 +39,7 @@
+ #include "stack_pad.h"
+ #include "transition.h"
+ #include "translation.h"
++#include "z_actor_dlftbls.h"
+ #include "z_lib.h"
+ #include "z_math.h"
+ 
+@@ -76,6 +77,8 @@
+ #include <stdbool.h>
+ #include <stddef.h>
+ 
++#define CS_SKIP_FADE_STEP 37
++
+ u16 sCurTextId = 0;
+ u16 sCurOcarinaAction = 0;
+ 
+@@ -205,21 +208,84 @@ void Cutscene_DrawDebugInfo(UNUSED PlayState* play, Gfx** dlist, CutsceneContext
  void Cutscene_InitContext(UNUSED PlayState* play, CutsceneContext* csCtx) {
      csCtx->state = CS_STATE_IDLE;
      csCtx->timer = 0.0f;
 +    csCtx->skippable = false;
++    csCtx->skipping = false;
++    csCtx->skipFadeAlpha = 0;
  }
  
  void Cutscene_StartManual(UNUSED PlayState* play, CutsceneContext* csCtx) {
-@@ -607,6 +608,10 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
-     Player* player = GET_PLAYER(play);
-     s32 titleDemoSkipped = false;
+     csCtx->state = CS_STATE_START;
+     csCtx->playerCue = NULL;
++    csCtx->skipping = false;
+ }
  
-+    if (!csCtx->skippable && ((csCtx->curFrame > 30) && (gSaveContext.fileNum != 0xFEDC) && (gSaveContext.fileNum != 0xFF))) {
-+        csCtx->skippable = true;
+-void Cutscene_StopManual(UNUSED PlayState* play, CutsceneContext* csCtx) {
++void Cutscene_StopManual(PlayState* play, CutsceneContext* csCtx) {
+     if (csCtx->state != CS_STATE_RUN_UNSTOPPABLE) {
+         csCtx->state = CS_STATE_STOP;
+     }
++
++    Cutscene_SetSkippable(play, false);
++}
++
++void Cutscene_SetSkippable(PlayState* play, bool skippable) {
++    play->csCtx.skippable = skippable;
++
++    if (!skippable) {
++        play->csCtx.skipping = false;
++    }
++}
++
++bool Cutscene_SkipFadedOut(PlayState* play) {
++    return play->csCtx.skipping && play->csCtx.skipFadeAlpha == 255;
++}
++
++bool Cutscene_PollInstantSkip(PlayState* play) {
++    bool pressed = CHECK_BTN_ALL(play->state.input[0].press.button, BTN_START);
++
++    // Cutscene_UpdateManual runs after the actors and would start the fade if the press were left for it
++    play->csCtx.skippable = !pressed;
++
++    return pressed;
+ }
+ 
+ void Cutscene_UpdateManual(PlayState* play, CutsceneContext* csCtx) {
++    static bool sSfxMutedForSkip = false;
++
++    if (csCtx->skipping != sSfxMutedForSkip) {
++        sSfxMutedForSkip = csCtx->skipping;
++
++        if (sSfxMutedForSkip || gSaveContext.gameMode != GAMEMODE_END_CREDITS) {
++            Audio_SetSfxBanksMute(sSfxMutedForSkip ? 0x7F : 0);
++        }
++
++        // Cleared requests stay cleared until a reset
++        if (sSfxMutedForSkip) {
++            Rumble_ClearRequests();
++        } else {
++            Rumble_Reset();
++            Audio_SetVolumeScale(SEQ_PLAYER_FANFARE, VOL_SCALE_INDEX_SFX, 0x7F, 0);
++        }
 +    }
 +
-     if ((gSaveContext.gameMode != GAMEMODE_NORMAL) && (gSaveContext.gameMode != GAMEMODE_END_CREDITS) &&
-         (play->sceneId != SCENE_HYRULE_FIELD) && (csCtx->curFrame > 20) &&
-         (CHECK_BTN_ALL(play->state.input[0].press.button, BTN_A) ||
-@@ -618,8 +623,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
++    if (!(csCtx->skipping && csCtx->skippable)) {
++        csCtx->skipFadeAlpha = MAX(csCtx->skipFadeAlpha - CS_SKIP_FADE_STEP, 0);
++    }
++
+     if (gSaveContext.save.cutsceneIndex < CS_INDEX_0) {
++        if (csCtx->skippable) {
++            if (CHECK_BTN_ALL(play->state.input[0].press.button, BTN_START)) {
++                csCtx->skipping = true;
++            }
++
++            if (csCtx->skipping) {
++                csCtx->skipFadeAlpha = MIN(csCtx->skipFadeAlpha + CS_SKIP_FADE_STEP, 255);
++
++                if (csCtx->skipFadeAlpha == 255) {
++                    Message_CloseTextbox(play);
++                }
++            }
++        }
++
+         sManualCutsceneHandlers[csCtx->state](play, csCtx);
+     }
+ }
+@@ -288,6 +354,19 @@ void CutsceneHandler_StartScript(PlayState* play, CutsceneContext* csCtx) {
+     }
+ }
+ 
++static u16 sPrevCsFrame;
++
++static s32 Cutscene_GetCoveredFrames(CutsceneContext* csCtx, u16 startFrame, u16 lastFrame) {
++    if (!csCtx->skipping) {
++        return 1;
++    }
++
++    s32 first = MAX((u16)(sPrevCsFrame + 1), startFrame);
++    s32 last = MIN(csCtx->curFrame, lastFrame);
++
++    return MAX(last - first + 1, 0);
++}
++
+ void CutsceneCmd_Misc(PlayState* play, CutsceneContext* csCtx, CsCmdMisc* cmd) {
+     Player* player = GET_PLAYER(play);
+     f32 lerp;
+@@ -315,7 +394,10 @@ void CutsceneCmd_Misc(PlayState* play, CutsceneContext* csCtx, CsCmdMisc* cmd) {
+ 
+         case CS_MISC_LIGHTNING:
+             if (isFirstFrame) {
+-                Audio_SetNatureAmbienceChannelIO(NATURE_CHANNEL_LIGHTNING, CHANNEL_IO_PORT_0, 0);
++                // Don't play if skipping cutscene
++                if (!play->csCtx.skipping) {
++                    Audio_SetNatureAmbienceChannelIO(NATURE_CHANNEL_LIGHTNING, CHANNEL_IO_PORT_0, 0);
++                }
+                 Environment_AddLightningBolts(play, 3);
+                 gLightningStrike.state = LIGHTNING_STRIKE_START;
+             }
+@@ -392,8 +474,11 @@ void CutsceneCmd_Misc(PlayState* play, CutsceneContext* csCtx, CsCmdMisc* cmd) {
+                 Sfx_PlaySfxCentered(NA_SE_EV_TRIFORCE_FLASH);
+             }
+ 
+-            if (play->roomCtx.drawParams[1] < 255) {
+-                play->roomCtx.drawParams[1] += 5;
++            for (s32 frames = Cutscene_GetCoveredFrames(csCtx, cmd->startFrame, cmd->endFrame - 1); frames > 0;
++                 frames--) {
++                if (play->roomCtx.drawParams[1] < 255) {
++                    play->roomCtx.drawParams[1] += 5;
++                }
+             }
+             break;
+ 
+@@ -429,7 +514,8 @@ void CutsceneCmd_Misc(PlayState* play, CutsceneContext* csCtx, CsCmdMisc* cmd) {
+             play->envCtx.precipitation[PRECIP_RAIN_MAX] = 0;
+             play->envCtx.stormRequest = STORM_REQUEST_STOP;
+ 
+-            if (gSaveContext.save.dayTime < CLOCK_TIME(7, 0)) {
++            // A skip sets the end time itself
++            if (!csCtx->skipping && gSaveContext.save.dayTime < CLOCK_TIME(7, 0)) {
+                 gSaveContext.save.dayTime += 30;
+             }
+ 
+@@ -470,10 +556,13 @@ void CutsceneCmd_Misc(PlayState* play, CutsceneContext* csCtx, CsCmdMisc* cmd) {
+             break;
+ 
+         case CS_MISC_TIME_ADVANCE_TO_NIGHT:
+-            gSaveContext.save.dayTime += 30;
++            for (s32 frames = Cutscene_GetCoveredFrames(csCtx, cmd->startFrame, cmd->endFrame - 1); frames > 0;
++                 frames--) {
++                gSaveContext.save.dayTime += 30;
+ 
+-            if ((gSaveContext.save.dayTime) >= CLOCK_TIME(19, 0)) {
+-                gSaveContext.save.dayTime = CLOCK_TIME(19, 0) - 1;
++                if (gSaveContext.save.dayTime >= CLOCK_TIME(19, 0)) {
++                    gSaveContext.save.dayTime = CLOCK_TIME(19, 0) - 1;
++                }
+             }
+             break;
+ 
+@@ -617,9 +706,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
+         titleDemoSkipped = true;
      }
  
-     if ((csCtx->curFrame == cmd->startFrame) || titleDemoSkipped ||
+-    if ((csCtx->curFrame == cmd->startFrame) || titleDemoSkipped ||
 -        (DEBUG_FEATURES && (csCtx->curFrame > 20) && CHECK_BTN_ALL(play->state.input[0].press.button, BTN_START) &&
 -         (gSaveContext.fileNum != 0xFEDC))) {
-+        (csCtx->skippable && CHECK_BTN_ALL(play->state.input[0].press.button, BTN_START))) {
++    if ((csCtx->curFrame == cmd->startFrame) || titleDemoSkipped) {
          csCtx->state = CS_STATE_RUN_UNSTOPPABLE;
          Audio_SetCutsceneFlag(0);
          gSaveContext.cutsceneTransitionControl = 1;
-@@ -919,6 +923,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
+@@ -797,7 +884,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
+                 break;
+ 
+             case CS_DEST_DESERT_COLOSSUS_REQUIEM:
+-                Item_Give(play, ITEM_SONG_REQUIEM);
++                Randomizer_GiveSongLocation(play, ITEM_SONG_REQUIEM);
+                 play->nextEntranceIndex = ENTR_DESERT_COLOSSUS_0;
+                 play->transitionTrigger = TRANS_TRIGGER_START;
+                 gSaveContext.save.cutsceneIndex = CS_INDEX_0;
+@@ -919,6 +1006,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
                  break;
  
              case CS_DEST_LAKE_HYLIA_FROM_LAKE_RESTORED:
@@ -39,7 +206,7 @@ index d9646fe32..9982e6719 100644
                  play->nextEntranceIndex = ENTR_LAKE_HYLIA_5;
                  play->transitionTrigger = TRANS_TRIGGER_START;
                  play->transitionType = TRANS_TYPE_FADE_BLACK;
-@@ -932,6 +937,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
+@@ -932,6 +1020,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
                  break;
  
              case CS_DEST_WINDMILL_FROM_WELL_DRAINED:
@@ -47,33 +214,511 @@ index d9646fe32..9982e6719 100644
                  play->nextEntranceIndex = ENTR_WINDMILL_AND_DAMPES_GRAVE_2;
                  play->transitionTrigger = TRANS_TRIGGER_START;
                  play->transitionType = TRANS_TYPE_FADE_BLACK_FAST;
-@@ -962,6 +968,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
+@@ -953,7 +1042,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
+                 break;
+ 
+             case CS_DEST_KAKARIKO_VILLAGE_NOCTURNE_PART_2:
+-                Item_Give(play, ITEM_SONG_NOCTURNE);
++                Randomizer_GiveSongLocation(play, ITEM_SONG_NOCTURNE);
+                 SET_EVENTCHKINF(EVENTCHKINF_54);
+                 play->nextEntranceIndex = ENTR_KAKARIKO_VILLAGE_0;
+                 play->transitionTrigger = TRANS_TRIGGER_START;
+@@ -962,6 +1051,7 @@ void CutsceneCmd_Destination(PlayState* play, CutsceneContext* csCtx, CsCmdDesti
                  break;
  
              case CS_DEST_DESERT_COLOSSUS_FROM_REQUIEM:
-+                Item_Give(play, ITEM_SONG_REQUIEM);
++                Randomizer_GiveSongLocation(play, ITEM_SONG_REQUIEM);
                  play->nextEntranceIndex = ENTR_DESERT_COLOSSUS_4;
                  play->transitionTrigger = TRANS_TRIGGER_START;
                  play->transitionType = TRANS_TYPE_SANDSTORM_END;
-@@ -2422,15 +2429,20 @@ void Cutscene_HandleEntranceTriggers(PlayState* play) {
+@@ -1759,6 +1849,27 @@ void CutsceneCmd_Text(PlayState* play, CutsceneContext* csCtx, CsCmdText* cmd) {
+     s16 endFrame;
+ 
+     if ((csCtx->curFrame > cmd->startFrame) && (csCtx->curFrame <= cmd->endFrame)) {
++        bool isOcarinaAction = cmd->type == CS_TEXT_OCARINA_ACTION;
++        u8 songLocation = Randomizer_GetCsOriginalSongLocation(isOcarinaAction, cmd->textId);
++
++        if (songLocation != ITEM_NONE && !Randomizer_SongLocationHasSong(songLocation)) {
++            Randomizer_GiveSongLocation(play, songLocation); // Anywhere
++
++            if (isOcarinaAction) {
++                csCtx->curFrame = cmd->endFrame;
++            }
++
++            return;
++        }
++
++        if (csCtx->skipping) {
++            if (isOcarinaAction && songLocation != ITEM_NONE) {
++                Randomizer_GiveSongLocation(play, songLocation); // Songs
++            }
++
++            return;
++        }
++
+         if (cmd->type != CS_TEXT_OCARINA_ACTION) {
+             if (sCurTextId != cmd->textId) {
+                 sCurTextId = cmd->textId;
+@@ -1768,14 +1879,14 @@ void CutsceneCmd_Text(PlayState* play, CutsceneContext* csCtx, CsCmdText* cmd) {
+                 } else if ((cmd->type == CS_TEXT_ZORA_SAPPHIRE) && CHECK_QUEST_ITEM(QUEST_GORON_RUBY)) {
+                     Message_StartTextbox(play, cmd->altTextId1, NULL);
+                 } else {
+-                    Message_StartTextbox(play, cmd->textId, NULL);
++                    Message_StartTextbox(play, Randomizer_RemapLearnedTextId(cmd->textId), NULL);
+                 }
+                 return;
+             }
+         } else {
+             if (sCurOcarinaAction != cmd->textId) {
+                 sCurOcarinaAction = cmd->textId;
+-                Message_StartOcarina(play, cmd->textId);
++                Message_StartOcarinaLearn(play, cmd->textId);
+                 return;
+             }
+         }
+@@ -1814,7 +1925,7 @@ void CutsceneCmd_Text(PlayState* play, CutsceneContext* csCtx, CsCmdText* cmd) {
+ 
+                 if (dialogState == TEXT_STATE_EVENT) {
+                     if (Message_ShouldAdvance(play)) {
+-                        Message_StartOcarina(play, cmd->textId);
++                        Message_StartOcarinaLearn(play, cmd->textId);
+                     }
+                 }
+             }
+@@ -2259,6 +2370,269 @@ void Cutscene_ProcessScript(PlayState* play, CutsceneContext* csCtx, u8* script)
+     }
+ }
+ 
++typedef struct CsCmdList {
++    s32 type;
++    s32 entries; // 0 for camera and rumble lists, a skip never lands on their frames
++    s32 entrySize;
++    u8* firstEntry;
++} CsCmdList;
++
++static u8* Cutscene_ReadCmdList(u8* script, CsCmdList* list) {
++    MemCopy(&list->type, script, sizeof(list->type));
++    script += sizeof(list->type);
++
++    list->entries = 0;
++    list->entrySize = sizeof(CsCmdActorCue);
++    list->firstEntry = script;
++
++    switch (list->type) {
++        case CS_CMD_END_OF_SCRIPT:
++            return script;
++
++        case CS_CMD_CAM_EYE_SPLINE:
++        case CS_CMD_CAM_AT_SPLINE:
++        case CS_CMD_CAM_EYE_SPLINE_REL_TO_PLAYER:
++        case CS_CMD_CAM_AT_SPLINE_REL_TO_PLAYER:
++            script += sizeof(CsCmdCam);
++            while (((CutsceneCameraPoint*)script)->continueFlag != CS_CAM_STOP) {
++                script += sizeof(CutsceneCameraPoint);
++            }
++            return script + sizeof(CutsceneCameraPoint);
++
++        case CS_CMD_CAM_EYE:
++        case CS_CMD_CAM_AT:
++            return script + sizeof(CsCmdCam) + sizeof(CutsceneCameraPoint);
++    }
++
++    MemCopy(&list->entries, script, sizeof(list->entries));
++    script += sizeof(list->entries);
++    list->firstEntry = script;
++
++    switch (list->type) {
++        case CS_CMD_DESTINATION:
++            // Count field is present but ignored by Cutscene_ProcessScript, always one entry
++            list->entries = 1;
++            list->entrySize = sizeof(CsCmdDestination);
++            break;
++
++        case CS_CMD_TRANSITION:
++            list->entries = 1;
++            list->entrySize = sizeof(CsCmdTransition);
++            break;
++
++        case CS_CMD_RUMBLE_CONTROLLER:
++            script += list->entries * sizeof(CsCmdRumble);
++            list->entries = 0;
++            return script;
++
++        case CS_CMD_TIME:
++            list->entrySize = sizeof(CsCmdTime);
++            break;
++
++        case CS_CMD_TEXT:
++            list->entrySize = sizeof(CsCmdText);
++            break;
++    }
++
++    return script + list->entries * list->entrySize;
++}
++
++u16 Cutscene_GetNextSkipFrame(u8* script, u16 curFrame, bool* needsFade) {
++    s32 totalEntries;
++    s32 frameCount;
++
++    MemCopy(&totalEntries, script, sizeof(totalEntries));
++    script += sizeof(totalEntries);
++    MemCopy(&frameCount, script, sizeof(frameCount));
++    script += sizeof(frameCount);
++
++    s32 nextFrame = frameCount + 1;
++    // curFrame is 0xFFFF until the script's first frame has run
++    s32 firstFrame = (u16)(curFrame + 1);
++
++    for (s32 entryIndex = 0; entryIndex < totalEntries; entryIndex++) {
++        CsCmdList list;
++
++        script = Cutscene_ReadCmdList(script, &list);
++
++        if (list.type == CS_CMD_END_OF_SCRIPT) {
++            break;
++        }
++
++        s32 startOffset = 0;
++        bool landOnEnd = false;
++        s32 endOffset = 0;
++
++        switch (list.type) {
++            case CS_CMD_TRANSITION:
++                landOnEnd = true;
++                break;
++
++            case CS_CMD_MISC:
++                landOnEnd = true;
++                endOffset = -1;
++
++                if (((CsCmdMisc*)list.firstEntry)->type == CS_MISC_SHOW_TITLE_CARD) {
++                    *needsFade = false;
++                }
++                break;
++
++            case CS_CMD_DESTINATION:
++            case CS_CMD_TIME:
++            case CS_CMD_LIGHT_SETTING:
++            case CS_CMD_START_SEQ:
++            case CS_CMD_STOP_SEQ:
++            case CS_CMD_FADE_OUT_SEQ:
++                break;
++
++            default:
++                startOffset = 1;
++                break;
++        }
++
++        u8* entryPtr = list.firstEntry;
++
++        for (s32 cmdEntriesIndex = 0; cmdEntriesIndex < list.entries; cmdEntriesIndex++, entryPtr += list.entrySize) {
++            CsCmdActorCue* entry = (CsCmdActorCue*)entryPtr;
++            s32 frame = entry->startFrame + startOffset;
++
++            if (frame >= firstFrame && frame < nextFrame) {
++                nextFrame = frame;
++            }
++
++            if (landOnEnd) {
++                frame = entry->endFrame + endOffset;
++
++                if (frame >= firstFrame && frame < nextFrame) {
++                    nextFrame = frame;
++                }
++            }
++        }
++    }
++
++    return nextFrame;
++}
++
++static u16 sSongTeachStartFrame;
++static u16 sSongTeachEndFrame;
++
++static void Cutscene_SetSongTeachFrames(u8* script) {
++    sSongTeachStartFrame = 0xFFFF;
++    sSongTeachEndFrame = 0;
++
++    if (gSaveContext.save.randomizer.shuffleSongs == SHUFFLE_SONGS_NONE) {
++        return;
++    }
++
++    s32 totalEntries;
++    s32 frameCount;
++
++    MemCopy(&totalEntries, script, sizeof(totalEntries));
++    script += sizeof(totalEntries);
++    MemCopy(&frameCount, script, sizeof(frameCount));
++    script += sizeof(frameCount);
++
++    for (s32 entryIndex = 0; entryIndex < totalEntries; entryIndex++) {
++        CsCmdList list;
++
++        script = Cutscene_ReadCmdList(script, &list);
++
++        if (list.type == CS_CMD_END_OF_SCRIPT) {
++            break;
++        }
++
++        if (list.type != CS_CMD_TEXT) {
++            continue;
++        }
++
++        CsCmdText* cmd = (CsCmdText*)list.firstEntry;
++
++        for (s32 cmdEntriesIndex = 0; cmdEntriesIndex < list.entries; cmdEntriesIndex++, cmd++) {
++            bool isOcarinaAction = cmd->type == CS_TEXT_OCARINA_ACTION;
++            u8 songLocation = Randomizer_GetCsOriginalSongLocation(isOcarinaAction, cmd->textId);
++
++            if (songLocation == ITEM_NONE || !Randomizer_SongLocationHasSong(songLocation)) {
++                continue;
++            }
++
++            if (isOcarinaAction) {
++                // Unskippable to the end unless a learned text follows
++                sSongTeachStartFrame = MIN(sSongTeachStartFrame, cmd->startFrame);
++                sSongTeachEndFrame = frameCount;
++                continue;
++            }
++
++            // With no teach before its learned text the song was taught by an actor, and the script follows on from it
++            if (sSongTeachStartFrame == 0xFFFF) {
++                sSongTeachStartFrame = 0;
++            }
++
++            switch (songLocation) {
++                // These cutscenes end too soon after the learned text to be worth skipping
++                case ITEM_SONG_LULLABY:
++                case ITEM_SONG_SARIA:
++                case ITEM_SONG_SUN:
++                case ITEM_SONG_STORMS:
++                    sSongTeachEndFrame = frameCount;
++                    break;
++
++                default:
++                    sSongTeachEndFrame = cmd->endFrame;
++                    break;
++            }
++        }
++    }
++}
++
++static bool Cutscene_IsSongTeachFrame(u16 frame) {
++    return frame >= sSongTeachStartFrame && frame <= sSongTeachEndFrame;
++}
++
++static bool Cutscene_AllowSkip(PlayState* play) {
++    // The warp song scripts are the only ones in this overlay
++    ActorOverlay* warpSongOverlay = &gActorOverlayTable[ACTOR_DEMO_KANKYO];
++    uintptr_t scriptOffset = (uintptr_t)play->csCtx.script - (uintptr_t)warpSongOverlay->loadedRamAddr;
++
++    if (scriptOffset < (uintptr_t)warpSongOverlay->vramEnd - (uintptr_t)warpSongOverlay->vramStart) {
++        return false;
++    }
++
++    switch (play->sceneId) {
++        case SCENE_GREAT_FAIRYS_FOUNTAIN_MAGIC:
++        case SCENE_GREAT_FAIRYS_FOUNTAIN_SPELLS:
++            return false;
++        case SCENE_LON_LON_RANCH:
++            return play->csCtx.script != SEGMENTED_TO_VIRTUAL(gLonLonRanchRaceIntroCs);
++        default:
++            return true;
++    }
++}
++
++static bool Cutscene_HasDestination(u8* script) {
++    s32 totalEntries;
++
++    MemCopy(&totalEntries, script, sizeof(totalEntries));
++    script += sizeof(totalEntries) + sizeof(s32);
++
++    for (s32 entryIndex = 0; entryIndex < totalEntries; entryIndex++) {
++        CsCmdList list;
++
++        script = Cutscene_ReadCmdList(script, &list);
++
++        if (list.type == CS_CMD_END_OF_SCRIPT) {
++            break;
++        }
++
++        if (list.type == CS_CMD_DESTINATION) {
++            return true;
++        }
++    }
++
++    return false;
++}
++
++static u16 sEscapeSkipTime;
++
+ void CutsceneHandler_RunScript(PlayState* play, CutsceneContext* csCtx) {
+     if (gSaveContext.save.cutsceneIndex >= CS_INDEX_0) {
+ #if DEBUG_FEATURES
+@@ -2279,10 +2653,85 @@ void CutsceneHandler_RunScript(PlayState* play, CutsceneContext* csCtx) {
+             CLOSE_DISPS(play->state.gfxCtx, "../z_demo.c", 4108);
+         }
+ #endif
++        // Nothing from a shuffled song's teach to the end of its learned text can be skipped
++        if (Cutscene_IsSongTeachFrame((u16)(csCtx->curFrame + 1)) || !Cutscene_AllowSkip(play)) {
++            Cutscene_SetSkippable(play, false);
++        } else if (!csCtx->skippable && (gSaveContext.fileNum != 0xFEDC) && (gSaveContext.fileNum != 0xFF) &&
++                   (gSaveContext.gameMode != GAMEMODE_END_CREDITS)) {
++            // These entrance transitions do not start until the script reaches its transition command, which can be
++            // after a textbox. The frame count is the length of an ordinary entrance fade.
++            bool waitingOnScript = (play->transitionMode == TRANS_MODE_CS_BLACK_FILL ||
++                                    play->transitionMode == TRANS_MODE_INSTANCE_WAIT) &&
++                                   csCtx->curFrame != 0xFFFF && csCtx->curFrame >= 20;
++
++            if (waitingOnScript ||
++                (play->transitionTrigger == TRANS_TRIGGER_OFF && play->transitionMode == TRANS_MODE_OFF)) {
++                csCtx->skippable = true;
++            }
++        }
+ 
+-        csCtx->curFrame++;
++        sPrevCsFrame = csCtx->curFrame;
+ 
+-#if DEBUG_FEATURES
++        if (csCtx->skippable && !csCtx->skipping && CHECK_BTN_ALL(play->state.input[0].press.button, BTN_START)) {
++            csCtx->skipping = true;
++
++            // Without a scene change the fanfare still belongs to what is on screen after the skip
++            if (Cutscene_HasDestination(play->csCtx.script)) {
++                Audio_SetVolumeScale(SEQ_PLAYER_FANFARE, VOL_SCALE_INDEX_SFX, 0, 0);
++            }
++        }
++
++        if (!csCtx->skipping) {
++            csCtx->curFrame++;
++        } else {
++            bool needsFade = play->csCtx.script != SEGMENTED_TO_VIRTUAL(gKokiriForestSariaGreetingCs);
++            u16 nextFrame = Cutscene_GetNextSkipFrame(play->csCtx.script, csCtx->curFrame, &needsFade);
++
++            if (needsFade && csCtx->skipFadeAlpha < 255) {
++                csCtx->skipFadeAlpha = MIN(csCtx->skipFadeAlpha + CS_SKIP_FADE_STEP, 255);
++                return;
++            }
++
++            // An entrance transition clears the trigger when it ends, which would cancel a scene change the skip
++            // reached before then
++            if (play->transitionTrigger == TRANS_TRIGGER_END) {
++                // Some entrance transitions wait for the script to start them
++                if (gSaveContext.cutsceneTransitionControl == 0) {
++                    gSaveContext.cutsceneTransitionControl = 100;
++                    Message_CloseTextbox(play);
++                }
++
++                return;
++            }
++
++            if (play->csCtx.script == SEGMENTED_TO_VIRTUAL(gHyruleFieldZeldaEscapeCs)) {
++                u16 time = sEscapeSkipTime;
++
++                if (time < CLOCK_TIME(19, 15) || time > CLOCK_TIME(20, 0)) {
++                    time = CLOCK_TIME(7, 0);
++                } else if (time < CLOCK_TIME(19, 30)) {
++                    time = CLOCK_TIME(6, 10);
++                } else if (time < CLOCK_TIME(19, 45)) {
++                    time = CLOCK_TIME(1, 30);
++                } else if (time < CLOCK_TIME(19, 52)) {
++                    time = CLOCK_TIME(21, 30);
++                }
++
++                gSaveContext.save.dayTime = time;
++                gSaveContext.skyboxTime = time;
++                gTimeSpeed = 0;
++            }
++
++            // A textbox open when the skip started is not reached again by its command
++            Message_CloseTextbox(play);
++            csCtx->curFrame = nextFrame;
++
++            if (Cutscene_IsSongTeachFrame(nextFrame)) {
++                Cutscene_SetSkippable(play, false);
++            }
++        }
++
++#if DEBUG_FEATURES_CUTSCENE_SCRIPT
+         if (R_USE_DEBUG_CUTSCENE) {
+             Cutscene_ProcessScript(play, csCtx, gDebugCutsceneScript);
+         } else {
+@@ -2291,6 +2740,21 @@ void CutsceneHandler_RunScript(PlayState* play, CutsceneContext* csCtx) {
+ #else
+         Cutscene_ProcessScript(play, csCtx, play->csCtx.script);
+ #endif
++
++        // Ensure time passes correctly when skipping Sun's Song cutscenes
++        if (csCtx->skipping) {
++            if ((gSaveContext.sunsSongState != SUNSSONG_START && gSaveContext.sunsSongState != SUNSSONG_SPEED_TIME) ||
++                play->envCtx.sceneTimeSpeed == 0) {
++                return;
++            }
++
++            bool isDay =
++                gSaveContext.save.dayTime >= CLOCK_TIME(6, 30) && gSaveContext.save.dayTime <= CLOCK_TIME(18, 0) + 1;
++
++            gSaveContext.save.dayTime = isDay ? CLOCK_TIME(18, 1) : CLOCK_TIME(6, 30);
++            gSaveContext.sunsSongState = SUNSSONG_INACTIVE;
++            gTimeSpeed = play->envCtx.sceneTimeSpeed;
++        }
+     }
+ }
+ 
+@@ -2322,6 +2786,11 @@ void CutsceneHandler_StopScript(PlayState* play, CutsceneContext* csCtx) {
+                 case ENTR_HYRULE_FIELD_12:
+                 case ENTR_HYRULE_FIELD_13:
+                 case ENTR_HYRULE_FIELD_15:
++                    if (csCtx->skipping) {
++                        Camera_InitDataUsingPlayer(play->cameraPtrs[sReturnToCamId], GET_PLAYER(play));
++                        break;
++                    }
++
+                     Play_CopyCamera(play, sReturnToCamId, csCtx->subCamId);
+             }
+ 
+@@ -2332,6 +2801,7 @@ void CutsceneHandler_StopScript(PlayState* play, CutsceneContext* csCtx) {
+ 
+         Audio_SetCutsceneFlag(0);
+         csCtx->state = CS_STATE_IDLE;
++        Cutscene_SetSkippable(play, false);
+     }
+ }
+ 
+@@ -2347,8 +2817,11 @@ void Cutscene_SetupScripted(PlayState* play, CutsceneContext* csCtx) {
+ 
+         sCurTextId = 0;
+         sCurOcarinaAction = 0;
++        Cutscene_SetSongTeachFrames(play->csCtx.script);
++        sEscapeSkipTime = gSaveContext.save.dayTime;
+         csCtx->unk_12 = 0;
+         csCtx->playerCue = NULL;
++        Cutscene_SetSkippable(play, false);
+ 
+         for (i = 0; i < ARRAY_COUNT(csCtx->actorCues); i++) {
+             csCtx->actorCues[i] = NULL;
+@@ -2422,15 +2895,21 @@ void Cutscene_HandleEntranceTriggers(PlayState* play) {
              requiredAge = gSaveContext.save.linkAge;
          }
  
 -        if ((gSaveContext.save.entranceIndex == entranceCutscene->entrance) &&
 -            (!Flags_GetEventChkInf(entranceCutscene->flag) || (entranceCutscene->flag == EVENTCHKINF_EPONA_OBTAINED)) &&
-+        if ((gSaveContext.save.entranceIndex == entranceCutscene->entrance)) {
-+            if (entranceCutscene->entrance == ENTR_HYRULE_FIELD_16) {
-+                Item_Give(play, ITEM_SONG_TIME);
-+            }
-+
-+            if ((!Flags_GetEventChkInf(entranceCutscene->flag) || (entranceCutscene->flag == EVENTCHKINF_EPONA_OBTAINED)) &&
-             (gSaveContext.save.cutsceneIndex < CS_INDEX_0) && ((u8)gSaveContext.save.linkAge == requiredAge) &&
-             (gSaveContext.respawnFlag <= 0)) {
+-            (gSaveContext.save.cutsceneIndex < CS_INDEX_0) && ((u8)gSaveContext.save.linkAge == requiredAge) &&
+-            (gSaveContext.respawnFlag <= 0)) {
 -            Flags_SetEventChkInf(entranceCutscene->flag);
 -            Cutscene_SetScript(play, entranceCutscene->script);
 -            gSaveContext.cutsceneTrigger = 2;
 -            gSaveContext.showTitleCard = false;
 -            break;
++        if ((gSaveContext.save.entranceIndex == entranceCutscene->entrance)) {
++            if (entranceCutscene->entrance == ENTR_HYRULE_FIELD_16) {
++                Randomizer_GiveSongLocation(play, ITEM_SONG_TIME);
++            }
++
++            if ((!Flags_GetEventChkInf(entranceCutscene->flag) ||
++                 (entranceCutscene->flag == EVENTCHKINF_EPONA_OBTAINED)) &&
++                (gSaveContext.save.cutsceneIndex < CS_INDEX_0) && ((u8)gSaveContext.save.linkAge == requiredAge) &&
++                (gSaveContext.respawnFlag <= 0)) {
 +                Flags_SetEventChkInf(entranceCutscene->flag);
 +                Cutscene_SetScript(play, entranceCutscene->script);
 +                gSaveContext.cutsceneTrigger = 2;
@@ -83,7 +728,7 @@ index d9646fe32..9982e6719 100644
          }
      }
  }
-@@ -2458,6 +2470,7 @@ void Cutscene_HandleConditionalTriggers(PlayState* play) {
+@@ -2458,6 +2937,7 @@ void Cutscene_HandleConditionalTriggers(PlayState* play) {
                     LINK_IS_ADULT && !Flags_GetEventChkInf(EVENTCHKINF_C4) &&
                     (gEntranceTable[((void)0, gSaveContext.save.entranceIndex)].sceneId == SCENE_TEMPLE_OF_TIME)) {
              Flags_SetEventChkInf(EVENTCHKINF_C4);

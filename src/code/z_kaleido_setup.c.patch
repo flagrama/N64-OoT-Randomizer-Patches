@@ -1,0 +1,16 @@
+diff --git a/src/code/z_kaleido_setup.c b/src/code/z_kaleido_setup.c
+index d2350ca32..00f02f7d7 100644
+--- a/src/code/z_kaleido_setup.c
++++ b/src/code/z_kaleido_setup.c
+@@ -75,8 +75,9 @@ void KaleidoSetup_Update(PlayState* play) {
+     if (!IS_PAUSED(pauseCtx) && play->gameOverCtx.state == GAMEOVER_INACTIVE &&
+         play->transitionTrigger == TRANS_TRIGGER_OFF && play->transitionMode == TRANS_MODE_OFF &&
+         gSaveContext.save.cutsceneIndex < CS_INDEX_0 && gSaveContext.nextCutsceneIndex < CS_INDEX_0 &&
+-        !Play_InCsMode(play) && play->shootingGalleryStatus <= 1 &&
+-        gSaveContext.magicState != MAGIC_STATE_STEP_CAPACITY && gSaveContext.magicState != MAGIC_STATE_FILL &&
++        !Play_InCsMode(play) && play->csCtx.skipFadeAlpha == 0 && play->shootingGalleryStatus <= 1 &&
++        !Randomizer_DeferredItemBlocksPause() && gSaveContext.magicState != MAGIC_STATE_STEP_CAPACITY &&
++        gSaveContext.magicState != MAGIC_STATE_FILL &&
+         (play->sceneId != SCENE_BOMBCHU_BOWLING_ALLEY || !Flags_GetSwitch(play, 0x38))) {
+ 
+         if (CHECK_BTN_ALL(input->cur.button, BTN_L) && CHECK_BTN_ALL(input->press.button, BTN_CUP)) {

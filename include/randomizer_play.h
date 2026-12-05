@@ -1,183 +1,56 @@
 #ifndef RANDOMIZER_PLAY_H
 #define RANDOMIZER_PLAY_H 1
+
 #include "item.h"
 #include "scene.h"
+#include "ultra64.h"
+
+enum {
+    LOCATION_MAX = 0
+#define DEFINE_LOCATION(name, type, scene, flag, worldMapPoint, area, ...) + 1
+#include "tables/randomizer/location_table.h"
+#undef DEFINE_LOCATION
+};
 
 typedef enum {
-    CHEST_MIDO_0,
-    CHEST_MIDO_1,
-    CHEST_MIDO_2,
-    CHEST_MIDO_3,
-    CHEST_KOKIRI_0,
-    CHEST_BOX_GAME_0,
-    CHEST_SHIELD_GRAVE_0,
-    CHEST_REDEAD_GRAVE_0,
-    CHEST_ROYAL_TOMB_0,
-    CHEST_DAMPE_0,
-    CHEST_MOUNTAIN_0,
-    CHEST_GORON_0,
-    CHEST_GORON_1,
-    CHEST_GORON_2,
-    CHEST_ZORA_0,
-    CHEST_VALLEY_0,
-    CHEST_FORTRESS_0,
-    CHEST_WASTELAND_0,
-    CHEST_GROTTOS_0,
-    CHEST_GROTTOS_1,
-    CHEST_GROTTOS_2,
-    CHEST_GROTTOS_3,
-    CHEST_GROTTOS_4,
-    CHEST_GROTTOS_5,
-    CHEST_GROTTOS_6,
-    CHEST_GROTTOS_7,
-    CHEST_GROTTOS_8,
-    CHEST_GROTTOS_9,
-    CHEST_GROTTOS_10,
-    CHEST_DEKU_0,
-    CHEST_DEKU_1,
-    CHEST_DEKU_2,
-    CHEST_DEKU_3,
-    CHEST_DEKU_4,
-    CHEST_DEKU_5,
-    CHEST_DODONGO_0,
-    CHEST_DODONGO_1,
-    CHEST_DODONGO_2,
-    CHEST_DODONGO_3,
-    CHEST_DODONGO_4,
-    CHEST_DODONGO_5,
-    CHEST_JABU_0,
-    CHEST_JABU_1,
-    CHEST_JABU_2,
-    CHEST_BOTW_0,
-    CHEST_BOTW_1,
-    CHEST_BOTW_2,
-    CHEST_BOTW_3,
-    CHEST_BOTW_4,
-    CHEST_BOTW_5,
-    CHEST_BOTW_6,
-    CHEST_BOTW_7,
-    CHEST_BOTW_8,
-    CHEST_BOTW_9,
-    CHEST_BOTW_10,
-    CHEST_BOTW_11,
-    CHEST_BOTW_12,
-    CHEST_FOREST_0,
-    CHEST_FOREST_1,
-    CHEST_FOREST_2,
-    CHEST_FOREST_3,
-    CHEST_FOREST_4,
-    CHEST_FOREST_5,
-    CHEST_FOREST_6,
-    CHEST_FOREST_7,
-    CHEST_FOREST_8,
-    CHEST_FOREST_9,
-    CHEST_FOREST_10,
-    CHEST_FOREST_11,
-    CHEST_FOREST_12,
-    CHEST_FIRE_0,
-    CHEST_FIRE_1,
-    CHEST_FIRE_2,
-    CHEST_FIRE_3,
-    CHEST_FIRE_4,
-    CHEST_FIRE_5,
-    CHEST_FIRE_6,
-    CHEST_FIRE_7,
-    CHEST_FIRE_8,
-    CHEST_FIRE_9,
-    CHEST_FIRE_10,
-    CHEST_FIRE_11,
-    CHEST_FIRE_12,
-    CHEST_FIRE_13,
-    CHEST_WATER_0,
-    CHEST_WATER_1,
-    CHEST_WATER_2,
-    CHEST_WATER_3,
-    CHEST_WATER_4,
-    CHEST_WATER_5,
-    CHEST_WATER_6,
-    CHEST_WATER_7,
-    CHEST_WATER_8,
-    CHEST_WATER_9,
-    CHEST_WATER_10,
-    CHEST_SHADOW_0,
-    CHEST_SHADOW_1,
-    CHEST_SHADOW_2,
-    CHEST_SHADOW_3,
-    CHEST_SHADOW_4,
-    CHEST_SHADOW_5,
-    CHEST_SHADOW_6,
-    CHEST_SHADOW_7,
-    CHEST_SHADOW_8,
-    CHEST_SHADOW_9,
-    CHEST_SHADOW_10,
-    CHEST_SHADOW_11,
-    CHEST_SHADOW_12,
-    CHEST_SHADOW_13,
-    CHEST_SHADOW_14,
-    CHEST_SHADOW_15,
-    CHEST_SPIRIT_0,
-    CHEST_SPIRIT_1,
-    CHEST_SPIRIT_2,
-    CHEST_SPIRIT_3,
-    CHEST_SPIRIT_4,
-    CHEST_SPIRIT_5,
-    CHEST_SPIRIT_6,
-    CHEST_SPIRIT_7,
-    CHEST_SPIRIT_8,
-    CHEST_SPIRIT_9,
-    CHEST_SPIRIT_10,
-    CHEST_SPIRIT_11,
-    CHEST_SPIRIT_12,
-    CHEST_SPIRIT_13,
-    CHEST_SPIRIT_14,
-    CHEST_SPIRIT_15,
-    CHEST_SPIRIT_16,
-    CHEST_SPIRIT_17,
-    CHEST_SPIRIT_18,
-    CHEST_ICE_18,
-    CHEST_ICE_0,
-    CHEST_ICE_1,
-    CHEST_ICE_2,
-    CHEST_GTG_0,
-    CHEST_GTG_1,
-    CHEST_GTG_2,
-    CHEST_GTG_3,
-    CHEST_GTG_4,
-    CHEST_GTG_5,
-    CHEST_GTG_6,
-    CHEST_GTG_7,
-    CHEST_GTG_8,
-    CHEST_GTG_9,
-    CHEST_GTG_10,
-    CHEST_GTG_11,
-    CHEST_GTG_12,
-    CHEST_GTG_13,
-    CHEST_GTG_14,
-    CHEST_GTG_15,
-    CHEST_GTG_16,
-    CHEST_GTG_17,
-    CHEST_GTG_18,
-    CHEST_GTG_19,
-    CHEST_GTG_20,
-    CHEST_GANON_0,
-    CHEST_GANON_1,
-    CHEST_GANON_2,
-    CHEST_GANON_3,
-    CHEST_GANON_4,
-    CHEST_GANON_5,
-    CHEST_GANON_6,
-    CHEST_GANON_7,
-    CHEST_GANON_8,
-    CHEST_GANON_9,
-    CHEST_GANON_10,
-    CHEST_GANON_11,
-    CHEST_GANON_12,
-    CHEST_GANON_13,
-    CHEST_GANON_14,
-    CHEST_VALID_0,
-    CHEST_MAX
-} RandomizerChestID;
+    CHEST_LOCATION,
+    EVENT_LOCATION,
+    SONG_LOCATION,
+} LocationType;
 
-RandomizerChestID Randomizer_GetRandomizedChestContents(SceneID scene, u8 flag);
+typedef enum LocationShuffleMode {
+    LOCATION_SHUFFLE_ANY,
+    LOCATION_SHUFFLE_NO_PROGRESSION,
+    LOCATION_SHUFFLE_VANILLA,
+    LOCATION_SHUFFLE_MODE_MAX
+} LocationShuffleMode;
+
+typedef enum ShuffleSongs {
+    SHUFFLE_SONGS_NONE,
+    SHUFFLE_SONGS_SONGS,
+    SHUFFLE_SONGS_ANYWHERE,
+} ShuffleSongs;
+
+#define LOCATION_MODE_SHIFT(id) (((id) & 3) * 2)
+#define LOCATION_GET_MODE(id) ((gSaveContext.save.randomizer.locationModes[(id) >> 2] >> LOCATION_MODE_SHIFT(id)) & 3)
+#define LOCATION_SET_MODE(id, mode) (gSaveContext.save.randomizer.locationModes[(id) >> 2] = (gSaveContext.save.randomizer.locationModes[(id) >> 2] & ~(3 << LOCATION_MODE_SHIFT(id))) | ((mode) << LOCATION_MODE_SHIFT(id)))
+
+struct PlayState;
+
+GetItemID Randomizer_GetLocationItem(LocationType type, SceneID scene, u8 flag);
+SceneID Randomizer_GetDungeonScene(SceneID scene);
+GetItemID Randomizer_GetScaleItem(GetItemID vanillaItem);
+
+bool Randomizer_SongLocationHasSong(u8 songLocation);
+bool Randomizer_IsSongLocationCollected(u8 songLocation);
+void Randomizer_GiveSongLocation(struct PlayState* play, u8 songLocation);
+GetItemID Randomizer_PeekDeferredItem(void);
+bool Randomizer_DeferredItemBlocksPause(void);
+void Randomizer_PopDeferredItem(void);
+u16 Randomizer_RemapSongAction(u16 ocarinaAction, u8* songLocation);
+u8 Randomizer_GetCsOriginalSongLocation(bool isOcarinaAction, u16 textId);
+u16 Randomizer_RemapLearnedTextId(const u16 textId);
+
+s16 Randomizer_MoveListCursor(s16* wrapTimer, s16 index, s16 last, s16 stepStickY, s8 heldStickY);
 
 #endif

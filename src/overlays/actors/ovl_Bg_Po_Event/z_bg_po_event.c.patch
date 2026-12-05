@@ -1,0 +1,24 @@
+diff --git a/src/overlays/actors/ovl_Bg_Po_Event/z_bg_po_event.c b/src/overlays/actors/ovl_Bg_Po_Event/z_bg_po_event.c
+index a265ab3c1..cd18c61eb 100644
+--- a/src/overlays/actors/ovl_Bg_Po_Event/z_bg_po_event.c
++++ b/src/overlays/actors/ovl_Bg_Po_Event/z_bg_po_event.c
+@@ -402,8 +402,8 @@ void BgPoEvent_BlockPush(BgPoEvent* this, PlayState* play) {
+     s32 blockStop;
+     Player* player = GET_PLAYER(play);
+ 
+-    this->dyna.actor.speed += 0.1f;
+-    this->dyna.actor.speed = CLAMP_MAX(this->dyna.actor.speed, 2.0f);
++    this->dyna.actor.speed += gSaveContext.fastPushSetting ? 0.5f : 0.1f;
++    this->dyna.actor.speed = CLAMP_MAX(this->dyna.actor.speed, gSaveContext.fastPushSetting ? 4.0f : 2.0f);
+     blockStop = Math_StepToF(&blockPushDist, 20.0f, this->dyna.actor.speed);
+     displacement = this->direction * blockPushDist;
+     this->dyna.actor.world.pos.x = (Math_SinS(this->dyna.unk_158) * displacement) + this->dyna.actor.home.pos.x;
+@@ -418,7 +418,7 @@ void BgPoEvent_BlockPush(BgPoEvent* this, PlayState* play) {
+         this->dyna.actor.home.pos.z = this->dyna.actor.world.pos.z;
+         blockPushDist = 0.0f;
+         this->dyna.actor.speed = 0.0f;
+-        this->direction = 5;
++        this->direction = gSaveContext.fastPushSetting ? 1 : 5;
+         sBlocksAtRest++;
+         this->actionFunc = BgPoEvent_BlockIdle;
+         if (this->type == 1) {

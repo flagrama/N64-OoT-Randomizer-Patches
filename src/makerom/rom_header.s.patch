@@ -1,0 +1,34 @@
+diff --git a/src/makerom/rom_header.s b/src/makerom/rom_header.s
+index e78e65fde..6bd7e8921 100644
+--- a/src/makerom/rom_header.s
++++ b/src/makerom/rom_header.s
+@@ -14,13 +14,14 @@
+ 
+ /* 0x18 */ PADDING(8)
+ /* 0x20 */ ROM_NAME("THE LEGEND OF ZELDA")
+-/* 0x34 */ PADDING(7)
++/* 0x34 */ CONTROLLERS(RUMBLE, NONE, NONE, NONE)
++/* 0x38 */ PADDING(3)
+ #if OOT_NTSC
+ /* 0x3B */ MEDIUM(CARTRIDGE_EXPANDABLE)
+ #else
+ /* 0x3B */ MEDIUM(CARTRIDGE)
+ #endif
+-/* 0x3C */ GAME_ID("ZL")
++/* 0x3C */ GAME_ID("ED")
+ #if OOT_REGION == REGION_US
+ /* 0x3E */ REGION(US)
+ #elif OOT_REGION == REGION_JP
+@@ -30,7 +31,11 @@
+ #else
+ #error "Unknown OOT_REGION"
+ #endif
+-/* 0x3F */ GAME_REVISION(OOT_REVISION)
++#if DEBUG_FEATURES
++/* 0x3F */ SAVE_TYPE(SRAM_256K, RECOMMENDED)
++#else
++/* 0x3F */ SAVE_TYPE(SRAM_256K, UNUSED)
++#endif
+ 
+ #else
+ 

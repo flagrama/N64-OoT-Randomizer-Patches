@@ -1,12 +1,23 @@
 diff --git a/src/overlays/actors/ovl_En_Okarina_Tag/z_en_okarina_tag.c b/src/overlays/actors/ovl_En_Okarina_Tag/z_en_okarina_tag.c
-index 13bba29d0..ddec5a5a7 100644
+index 13bba29d0..f81d33587 100644
 --- a/src/overlays/actors/ovl_En_Okarina_Tag/z_en_okarina_tag.c
 +++ b/src/overlays/actors/ovl_En_Okarina_Tag/z_en_okarina_tag.c
-@@ -327,6 +327,7 @@ void func_80ABF7CC(EnOkarinaTag* this, PlayState* play) {
+@@ -308,7 +308,7 @@ void func_80ABF708(EnOkarinaTag* this, PlayState* play) {
+         yawDiff = this->actor.yawTowardsPlayer - this->actor.world.rot.y;
+         this->unk_15A++;
+         if (!(this->actor.xzDistToPlayer > 120.0f)) {
+-            if (CHECK_QUEST_ITEM(QUEST_SONG_SUN)) {
++            if (Randomizer_IsSongLocationCollected(ITEM_SONG_SUN)) {
+                 this->actor.textId = 0x5021;
+             }
+             yawDiffNew = ABS(yawDiff);
+@@ -326,7 +326,8 @@ void func_80ABF7CC(EnOkarinaTag* this, PlayState* play) {
+ 
      if ((Message_GetState(&play->msgCtx) == TEXT_STATE_EVENT) && Message_ShouldAdvance(play)) {
          Message_CloseTextbox(play);
-         if (!CHECK_QUEST_ITEM(QUEST_SONG_SUN)) {
-+            Item_Give(play, ITEM_SONG_SUN); // Give in case cutscene skipped
+-        if (!CHECK_QUEST_ITEM(QUEST_SONG_SUN)) {
++        if (!Randomizer_IsSongLocationCollected(ITEM_SONG_SUN)) {
++            Randomizer_GiveSongLocation(play, ITEM_SONG_SUN); // Give in case cutscene skipped
              play->csCtx.script = SEGMENTED_TO_VIRTUAL(gSunSongGraveSunSongTeachCs);
              gSaveContext.cutsceneTrigger = 1;
          }

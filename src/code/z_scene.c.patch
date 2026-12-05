@@ -1,5 +1,5 @@
 diff --git a/src/code/z_scene.c b/src/code/z_scene.c
-index f514264b0..320126b41 100644
+index f514264b0..9cde8b8e6 100644
 --- a/src/code/z_scene.c
 +++ b/src/code/z_scene.c
 @@ -80,6 +80,33 @@ s32 Object_LoadPersistent(ObjectContext* objectCtx, s16 objectId) {
@@ -40,7 +40,7 @@ index f514264b0..320126b41 100644
                     ((void)0, gSaveContext.worldMapArea));
          }
      }
-+    if (gSaveContext.save.randomizer.shuffleChests) {
++    if (gSaveContext.save.randomizer.generated) {
 +        if (play->sceneId == SCENE_WINDMILL_AND_DAMPES_GRAVE) {
 +            gSaveContext.save.info.worldMapAreaData |= gBitFlags[WORLD_MAP_AREA_QUESTION_MARK];
 +        }

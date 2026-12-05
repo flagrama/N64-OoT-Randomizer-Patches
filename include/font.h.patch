@@ -1,0 +1,33 @@
+diff --git a/include/font.h b/include/font.h
+index b379d32e1..87c3bc8ae 100644
+--- a/include/font.h
++++ b/include/font.h
+@@ -7,6 +7,7 @@
+ #define FONT_CHAR_TEX_WIDTH  16
+ #define FONT_CHAR_TEX_HEIGHT 16
+ #define FONT_CHAR_TEX_SIZE ((FONT_CHAR_TEX_WIDTH * FONT_CHAR_TEX_HEIGHT) / 2) // 16x16 I4 texture
++#define FONT_CHARSET_COUNT 144
+ 
+ typedef struct Font {
+     /* 0x0000 */ u32 msgOffset;
+@@ -20,7 +21,12 @@ typedef struct Font {
+         /* 0x3C08 */ u64 force_structure_alignment_icon;
+     };
+     union {
+-        /* 0x3C88 */ u8 fontBuf[FONT_CHAR_TEX_SIZE * 320];
++        struct
++        {
++            /* 0x3C88 */ u8 fontBuf[FONT_CHAR_TEX_SIZE * (320 - FONT_CHARSET_COUNT)];
++            // nes_font_static
++            u8 charsetBuf[FONT_CHAR_TEX_SIZE * FONT_CHARSET_COUNT];
++        };
+         /* 0x3C88 */ u64 force_structure_alignment_font;
+     };
+     union {
+@@ -37,5 +43,6 @@ void Font_LoadCharWide(Font* font, u16 character, u16 codePointIndex);
+ void Font_LoadChar(Font* font, u8 character, u16 codePointIndex);
+ void Font_LoadMessageBoxIcon(Font* font, u16 icon);
+ void Font_LoadOrderedFont(Font* font);
++void Font_LoadCharset(Font* font);
+ 
+ #endif

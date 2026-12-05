@@ -1,5 +1,5 @@
 diff --git a/src/overlays/actors/ovl_Bg_Toki_Swd/z_bg_toki_swd.c b/src/overlays/actors/ovl_Bg_Toki_Swd/z_bg_toki_swd.c
-index 1985fb401..3656b521e 100644
+index 1985fb401..3c4514884 100644
 --- a/src/overlays/actors/ovl_Bg_Toki_Swd/z_bg_toki_swd.c
 +++ b/src/overlays/actors/ovl_Bg_Toki_Swd/z_bg_toki_swd.c
 @@ -113,10 +113,11 @@ void func_808BAF40(BgTokiSwd* this, PlayState* play) {
@@ -7,7 +7,7 @@ index 1985fb401..3656b521e 100644
          gSaveContext.cutsceneTrigger = 1;
      }
 -    if (!LINK_IS_ADULT || GET_EVENTCHKINF(EVENTCHKINF_55)) {
-+    if (!LINK_IS_ADULT || GET_EVENTCHKINF(EVENTCHKINF_55) || gSaveContext.save.randomizer.shuffleChests) {
++    if (!LINK_IS_ADULT || GET_EVENTCHKINF(EVENTCHKINF_55) || gSaveContext.save.randomizer.generated) {
          if (Actor_HasParent(&this->actor, play)) {
              if (!LINK_IS_ADULT) {
                  Item_Give(play, ITEM_SWORD_MASTER);

@@ -1,0 +1,14 @@
+diff --git a/src/overlays/actors/ovl_En_Elf/z_en_elf.c b/src/overlays/actors/ovl_En_Elf/z_en_elf.c
+index 940e7f1a9..52ef20188 100644
+--- a/src/overlays/actors/ovl_En_Elf/z_en_elf.c
++++ b/src/overlays/actors/ovl_En_Elf/z_en_elf.c
+@@ -1413,7 +1413,8 @@ void func_80A053F0(Actor* thisx, PlayState* play) {
+             {
+                 player->naviTextId = QuestHint_GetNaviTextId(play);
+ 
+-                if (player->naviTextId == 0x15F) {
++                // On a randomized save every hint is this one, and some glitches need her to call out.
++                if (player->naviTextId == 0x15F && !gSaveContext.save.randomizer.generated) {
+                     player->naviTextId = 0;
+                 }
+             }

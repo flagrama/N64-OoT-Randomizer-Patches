@@ -1,0 +1,26 @@
+diff --git a/assets/text/message_data.h b/assets/text/message_data.h
+index 34fc5e91e..6c9872780 100644
+--- a/assets/text/message_data.h
++++ b/assets/text/message_data.h
+@@ -1,5 +1,21 @@
+ #include "text/message_data.h"
+ 
++// Randomizer messages
++DEFINE_MESSAGE(0x00FF, TEXTBOX_TYPE_BLUE, TEXTBOX_POS_BOTTOM,
++MSG(/* MISSING */)
++,
++MSG(
++UNSKIPPABLE ITEM_ICON(ITEM_BULLET_BAG_30) QUICKTEXT_ENABLE "You got a \n"
++COLOR(RED) "Deku Seeds Bullet Bag" COLOR(DEFAULT) "!" QUICKTEXT_DISABLE "\n"
++"There are " COLOR(YELLOW) "30" COLOR(DEFAULT) " seeds inside. If only\n"
++"you had the " COLOR(RED) "Fairy Slingshot" COLOR(DEFAULT) "..."
++)
++,
++MSG(/* MISSING */)
++,
++MSG(/* MISSING */)
++)
++
+ /*
+  * The following two messages should be kept last and in this order.
+  * Message 0xFFFD must be last to not break the message debugger (see R_MESSAGE_DEBUGGER_TEXTID).

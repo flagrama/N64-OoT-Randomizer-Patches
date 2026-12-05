@@ -1,157 +1,239 @@
 #include "randomizer_play.h"
 
-#include "fault.h"
-#include "scene.h"
+#include "array_count.h"
+#include "interface.h"
+#include "inventory.h"
+#include "item.h"
+#include "message.h"
+#include "ocarina.h"
+#include "play_state.h"
+#include "save.h"
 
-RandomizerChestID Randomizer_GetRandomizedChestContents(SceneID scene, u8 flag) {
-    switch (scene) {
-        case SCENE_MIDOS_HOUSE:
-            return CHEST_MIDO_0 + flag;
-        case SCENE_KOKIRI_FOREST:
-            return CHEST_KOKIRI_0;
-        case SCENE_TREASURE_BOX_SHOP:
-            return CHEST_BOX_GAME_0;
-        case SCENE_GRAVE_WITH_FAIRYS_FOUNTAIN:
-            return CHEST_SHIELD_GRAVE_0;
-        case SCENE_REDEAD_GRAVE:
-            return CHEST_REDEAD_GRAVE_0;
-        case SCENE_ROYAL_FAMILYS_TOMB:
-            return CHEST_ROYAL_TOMB_0;
-        case SCENE_WINDMILL_AND_DAMPES_GRAVE:
-            return CHEST_DAMPE_0;
-        case SCENE_DEATH_MOUNTAIN_TRAIL:
-            return CHEST_MOUNTAIN_0;
-        case SCENE_GORON_CITY:
-            return CHEST_GORON_0 + flag;
-        case SCENE_ZORAS_DOMAIN:
-            return CHEST_ZORA_0;
-        case SCENE_GERUDO_VALLEY:
-            return CHEST_VALLEY_0;
-        case SCENE_GERUDOS_FORTRESS:
-            return CHEST_FORTRESS_0;
-        case SCENE_HAUNTED_WASTELAND:
-            return CHEST_WASTELAND_0;
-        case SCENE_GROTTOS:
-            switch (flag) {
-                case 0x00:
-                    return CHEST_GROTTOS_0;
-                case 0x02:
-                case 0x03:
-                    return CHEST_GROTTOS_1 + (flag - 0x02);
-                case 0x08:
-                case 0x09:
-                case 0x0A:
-                    return CHEST_GROTTOS_3 + (flag - 0x08);
-                case 0x0C:
-                    return CHEST_GROTTOS_6;
-                case 0x11:
-                    return CHEST_GROTTOS_7;
-                case 0x14:
-                    return CHEST_GROTTOS_8;
-                case 0x17:
-                    return CHEST_GROTTOS_9;
-                case 0x1A:
-                    return CHEST_GROTTOS_10;
-                default: {
-                    return CHEST_MAX;
-                }
-            }
-        case SCENE_DEKU_TREE:
-            return CHEST_DEKU_0 + (flag - 1);
-        case SCENE_DODONGOS_CAVERN:
-            if (flag >= 4 && flag <= 6) {
-                return CHEST_DODONGO_0 + (flag - 4);
-            }
-            if (flag == 8) {
-                return CHEST_DODONGO_3;
-            }
-            return CHEST_DODONGO_4;
-        case SCENE_DODONGOS_CAVERN_BOSS:
-            return CHEST_DODONGO_5;
-        case SCENE_JABU_JABU:
-            if (flag == 4) {
-                return CHEST_JABU_2;
-            }
-            return CHEST_JABU_0 + (flag - 1);
-        case SCENE_BOTTOM_OF_THE_WELL:
-            // 1, 2, 3, 4, 5 7, 8, 9, a c e 10 14
-            if (flag < 7) {
-                return CHEST_BOTW_0 + (flag - 1);
-            }
-            if (flag >=7 && flag <= 9) {
-                return CHEST_BOTW_5 + (flag - 7);
-            }
-            switch (flag) {
-                case 0x0A:
-                    return CHEST_BOTW_8;
-                case 0x0C:
-                    return CHEST_BOTW_9;
-                case 0x0E:
-                    return CHEST_BOTW_10;
-                case 0x10:
-                    return CHEST_BOTW_11;
-                case 0x14:
-                    return CHEST_BOTW_12;
-                default: {
-                    return CHEST_MAX;
-                }
-            }
+typedef struct LocationKey {
+    u8 type;
+    u8 scene;
+    u8 flag;
+} LocationKey;
 
-        case SCENE_FOREST_TEMPLE:
-            if (flag <= 5) {
-                return CHEST_FOREST_0 + flag;
-            }
-            if (flag == 7) {
-                return CHEST_FOREST_6;
-            }
-            if (flag == 9) {
-                return CHEST_FOREST_7;
-            }
-            return CHEST_FOREST_8 + (flag - 0xB);
-        case SCENE_FIRE_TEMPLE:
-            return CHEST_FIRE_0 + flag;
-        case SCENE_WATER_TEMPLE:
-            if (flag < 0x04) {
-                return CHEST_WATER_0 + flag;
-            }
-            return CHEST_WATER_0 + (flag - 1);
-        case SCENE_SHADOW_TEMPLE:
-            if (flag <= 0x0D) {
-                return CHEST_SHADOW_0 + (flag - 1);
-            }
-            return CHEST_SHADOW_13 + (flag - 0x14);
-        case SCENE_SPIRIT_TEMPLE:
-            if (flag < 9) {
-                return CHEST_SPIRIT_0 + flag;
-            }
-            if (flag == 0x0A) {
-                return CHEST_SPIRIT_9;
-            }
-            if (flag >= 0x0C && flag <= 0x0F) {
-                return CHEST_SPIRIT_10 + (flag - 0x0C);
-            }
-            if (flag == 0x12) {
-                return CHEST_SPIRIT_14;
-            }
-            return CHEST_SPIRIT_15 + (flag - 0x14);
-        case SCENE_DESERT_COLOSSUS:
-            if (flag == 0x0B) {
-                return CHEST_SPIRIT_17; // Silver Gauntlets chest
-            }
-            return CHEST_SPIRIT_18; // Mirror Shield Chest
-        case SCENE_ICE_CAVERN:
-            return CHEST_ICE_0 + flag;
-        case SCENE_GERUDO_TRAINING_GROUND:
-            return CHEST_GTG_0 + flag;
-        case SCENE_INSIDE_GANONS_CASTLE:
-            if (flag == 0x14) {
-                return CHEST_GANON_14;
-            }
-            return CHEST_GANON_0 + (flag - 5);
-        case SCENE_GANONS_TOWER:
-            return CHEST_VALID_0;
-        default: {
-            return CHEST_MAX;
+static const LocationKey sLocationKeys[] = {
+#define DEFINE_LOCATION(name, type, scene, flag, worldMapPoint, area, ...) { type, scene, flag },
+#include "tables/randomizer/location_table.h"
+#undef DEFINE_LOCATION
+};
+
+GetItemID Randomizer_GetLocationItem(const LocationType type, const SceneID scene, const u8 flag) {
+    for (u32 id = 0; id < ARRAY_COUNT(sLocationKeys); id++) {
+        if (sLocationKeys[id].type == type && sLocationKeys[id].flag == flag &&
+            // Songs flag is unique enough to not need a scene as part of the key
+            (type == SONG_LOCATION || sLocationKeys[id].scene == scene)) {
+            return gSaveContext.save.randomizer.locationItems[id];
         }
     }
+
+    return GI_NONE;
+}
+
+static u8 sDeferredItems[3];
+static u8 sDeferredItemCount = 0;
+
+// Must match the text ids of the GI_SONG_* get item entries, which are private to the player overlay
+static const u8 sLearnedTextIds[] = {
+    0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0xD4, 0xD2, 0xD1, 0xD3, 0xD5, 0xD6,
+};
+
+// The song a song location teaches as ITEM_SONG_*, or ITEM_NONE if it holds another item
+static u8 Randomizer_GetSongAt(const u8 songLocation) {
+    if (!gSaveContext.save.randomizer.generated) {
+        return songLocation;
+    }
+
+    const GetItemID getItemId = Randomizer_GetLocationItem(SONG_LOCATION, SCENE_ID_MAX, songLocation);
+
+    if (getItemId < GI_SONG_MINUET || getItemId > GI_SONG_STORMS) {
+        return ITEM_NONE;
+    }
+
+    return ITEM_SONG_MINUET + (getItemId - GI_SONG_MINUET);
+}
+
+bool Randomizer_SongLocationHasSong(const u8 songLocation) {
+    return Randomizer_GetSongAt(songLocation) != ITEM_NONE;
+}
+
+bool Randomizer_IsSongLocationCollected(u8 songLocation) {
+    if (!gSaveContext.save.randomizer.generated) {
+        return CHECK_QUEST_ITEM(songLocation - ITEM_SONG_MINUET + QUEST_SONG_MINUET) != 0;
+    }
+
+    return (gSaveContext.save.randomizer.songLocationsCollected & gBitFlags[songLocation - ITEM_SONG_MINUET]) != 0;
+}
+
+// Gives song or queues non-song item
+void Randomizer_GiveSongLocation(PlayState* play, const u8 songLocation) {
+    if (Randomizer_IsSongLocationCollected(songLocation)) {
+        return;
+    }
+
+    const u8 song = Randomizer_GetSongAt(songLocation);
+
+    if (song != ITEM_NONE) {
+        Item_Give(play, song);
+    } else {
+        ASSERT(sDeferredItemCount < ARRAY_COUNT(sDeferredItems), "Deferred item queue is full", __FILE_NAME__,
+               __LINE__);
+        sDeferredItems[sDeferredItemCount++] = Randomizer_GetLocationItem(SONG_LOCATION, SCENE_ID_MAX, songLocation);
+    }
+
+    gSaveContext.save.randomizer.songLocationsCollected |= gBitFlags[songLocation - ITEM_SONG_MINUET];
+}
+
+GetItemID Randomizer_PeekDeferredItem(void) {
+    return (sDeferredItemCount != 0) ? sDeferredItems[0] : GI_NONE;
+}
+
+bool Randomizer_DeferredItemBlocksPause(void) {
+    for (size_t i = 0; i < sDeferredItemCount; i++) {
+        // Prevent Ice Trap holding pause screen hostage
+        if (sDeferredItems[i] != GI_ICE_TRAP) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void Randomizer_PopDeferredItem(void) {
+    sDeferredItemCount--;
+
+    for (size_t i = 0; i < sDeferredItemCount; i++) {
+        sDeferredItems[i] = sDeferredItems[i + 1];
+    }
+}
+
+static u16 Randomizer_GetSongActionBase(const u16 ocarinaAction) {
+    if (ocarinaAction >= OCARINA_ACTION_TEACH_MINUET && ocarinaAction <= OCARINA_ACTION_TEACH_STORMS) {
+        return OCARINA_ACTION_TEACH_MINUET;
+    }
+
+    if (ocarinaAction >= OCARINA_ACTION_PLAYBACK_MINUET && ocarinaAction <= OCARINA_ACTION_PLAYBACK_STORMS) {
+        return OCARINA_ACTION_PLAYBACK_MINUET;
+    }
+
+    return OCARINA_ACTION_UNK_0;
+}
+
+/*
+ * Changes "teach" and "play back" ocarina actions for vanilla songs to the action of the song now on that location
+ */
+u16 Randomizer_RemapSongAction(const u16 ocarinaAction, u8* songLocation) {
+    const u16 songActionBase = Randomizer_GetSongActionBase(ocarinaAction);
+
+    if (songActionBase == OCARINA_ACTION_UNK_0) {
+        return ocarinaAction;
+    }
+
+    *songLocation = ITEM_SONG_MINUET + gOcarinaSongItemMap[ocarinaAction - songActionBase];
+
+    return songActionBase + gOcarinaSongItemMap[Randomizer_GetSongAt(*songLocation) - ITEM_SONG_MINUET];
+}
+
+// The song location whose "You learned" text this is, or ITEM_NONE
+static u8 Randomizer_FindLearnedTextLocation(const u16 textId) {
+    for (size_t i = 0; i < ARRAY_COUNT(sLearnedTextIds); i++) {
+        if (sLearnedTextIds[i] == textId) {
+            return ITEM_SONG_MINUET + i;
+        }
+    }
+
+    return ITEM_NONE;
+}
+
+u8 Randomizer_GetCsOriginalSongLocation(const bool isOcarinaAction, const u16 textId) {
+    if (!isOcarinaAction) {
+        return Randomizer_FindLearnedTextLocation(textId);
+    }
+
+    const u16 songActionBase = Randomizer_GetSongActionBase(textId);
+
+    if (songActionBase == OCARINA_ACTION_UNK_0) {
+        return ITEM_NONE;
+    }
+
+    return ITEM_SONG_MINUET + gOcarinaSongItemMap[textId - songActionBase];
+}
+
+u16 Randomizer_RemapLearnedTextId(const u16 textId) {
+    const u8 songLocation = Randomizer_FindLearnedTextLocation(textId);
+
+    if (songLocation == ITEM_NONE) {
+        return textId;
+    }
+
+    return sLearnedTextIds[Randomizer_GetSongAt(songLocation) - ITEM_SONG_MINUET];
+}
+
+SceneID Randomizer_GetDungeonScene(const SceneID scene) {
+    if (scene >= SCENE_DEKU_TREE_BOSS && scene <= SCENE_SHADOW_TEMPLE_BOSS) {
+        return scene - SCENE_DEKU_TREE_BOSS;
+    }
+
+    if ((scene >= SCENE_INSIDE_GANONS_CASTLE && scene <= SCENE_INSIDE_GANONS_CASTLE_COLLAPSE) ||
+        (scene >= SCENE_GANONDORF_BOSS && scene <= SCENE_GANONS_TOWER_COLLAPSE_EXTERIOR) || scene == SCENE_GANON_BOSS) {
+        return SCENE_GANONS_TOWER;
+    }
+
+    return scene;
+}
+
+GetItemID Randomizer_GetScaleItem(const GetItemID vanillaItem) {
+    if (!gSaveContext.save.randomizer.generated) {
+        return vanillaItem;
+    }
+
+    return (CUR_UPG_VALUE(UPG_SCALE) == 0) ? GI_SCALE_SILVER : GI_SCALE_GOLDEN;
+}
+
+// Same hold time as the pause menu page turn
+#define LIST_WRAP_DELAY 10
+
+s16 Randomizer_MoveListCursor(s16* wrapTimer, const s16 index, const s16 last, const s16 stepStickY,
+                              const s8 heldStickY) {
+    const bool heldUp = heldStickY > 30;
+    const bool heldDown = heldStickY < -30;
+
+    if ((heldDown && index == last) || (heldUp && index == 0)) {
+        (*wrapTimer)++;
+        if (*wrapTimer != 0 && *wrapTimer < LIST_WRAP_DELAY) {
+            return index;
+        }
+
+        // Below -1 counts the same hold again before moving on from the wrap
+        *wrapTimer = -1 - LIST_WRAP_DELAY;
+        return heldDown ? 0 : last;
+    }
+
+    if (*wrapTimer < -1 && (heldUp || heldDown)) {
+        (*wrapTimer)++;
+        if (*wrapTimer < -1) {
+            return index;
+        }
+
+        *wrapTimer = 0;
+        return heldDown ? index + 1 : index - 1;
+    }
+
+    // Starting at -1 makes a fresh push at an end wrap at once
+    const bool restingAtEnd = !heldUp && !heldDown && (index == 0 || index == last);
+
+    *wrapTimer = restingAtEnd ? -1 : 0;
+
+    if (stepStickY < -30 && index < last) {
+        return index + 1;
+    }
+
+    if (stepStickY > 30 && index > 0) {
+        return index - 1;
+    }
+
+    return index;
 }

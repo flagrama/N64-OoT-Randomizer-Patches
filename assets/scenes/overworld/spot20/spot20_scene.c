@@ -28,9 +28,10 @@ ActorEntry spot20_scene_0200009C_PlayerEntryList[LENGTH_spot20_scene_0200009C_Pl
 #include "assets/scenes/overworld/spot20/spot20_scene_0200009C_PlayerEntryList.inc.c"
 };
 
-TransitionActorEntry spot20_scene_0200014C_TransitionActorEntryList[LENGTH_spot20_scene_0200014C_TransitionActorEntryList] = {
+TransitionActorEntry
+    spot20_scene_0200014C_TransitionActorEntryList[LENGTH_spot20_scene_0200014C_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_0200014C_TransitionActorEntryList.inc.c"
-};
+    };
 
 RomFile spot20_scene_0200017C_RoomList[LENGTH_spot20_scene_0200017C_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_0200017C_RoomList.inc.c"
@@ -146,17 +147,20 @@ SceneCmd spot20_scene_02000070_AltHeaders_02004A50_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004A50_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004AB0_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004AB0_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004AB0_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004AB0_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004AB0_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B60_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B60_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B60_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B60_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B60_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B90_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B90_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B90_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B90_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B90_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B98_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004B98_SpawnList.inc.c"
@@ -166,25 +170,29 @@ s16 spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004BB0_ExitList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004BB0_ExitList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004BC0_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004BC0_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004BC0_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004BC0_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004A50_Cmds_02004BC0_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd spot20_scene_02000070_AltHeaders_02004CD0_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004CD0_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004D30_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004D30_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004D30_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004D30_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004D30_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004DE0_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004DE0_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004DE0_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004DE0_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004DE0_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E10_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E10_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E10_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E10_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E10_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E18_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E18_SpawnList.inc.c"
@@ -194,25 +202,29 @@ s16 spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E30_ExitList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E30_ExitList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E40_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E40_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E40_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E40_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004CD0_Cmds_02004E40_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd spot20_scene_02000070_AltHeaders_02004F50_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004F50_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_02004F50_Cmds_02004FB0_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02004F50_Cmds_02004FB0_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_02004F50_Cmds_02004FB0_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004F50_Cmds_02004FB0_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004F50_Cmds_02004FB0_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005060_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005060_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005060_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005060_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005060_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005090_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005090_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005090_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005090_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005090_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005098_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004F50_Cmds_02005098_SpawnList.inc.c"
@@ -222,25 +234,29 @@ s16 spot20_scene_02000070_AltHeaders_02004F50_Cmds_020050B0_ExitList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004F50_Cmds_020050B0_ExitList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_02004F50_Cmds_020050C0_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_02004F50_Cmds_020050C0_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_02004F50_Cmds_020050C0_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02004F50_Cmds_020050C0_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02004F50_Cmds_020050C0_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd spot20_scene_02000070_AltHeaders_020051D0_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020051D0_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005238_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005238_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005238_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005238_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005238_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005248_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005248_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005248_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005248_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005248_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005278_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005278_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005278_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005278_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005278_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005280_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005280_SpawnList.inc.c"
@@ -250,25 +266,29 @@ s16 spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005284_ExitList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005284_ExitList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005294_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005294_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005294_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005294_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020051D0_Cmds_02005294_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd spot20_scene_02000070_AltHeaders_020052F0_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020052F0_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005358_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005358_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005358_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005358_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005358_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005368_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005368_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005368_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005368_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005368_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005388_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005388_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005388_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005388_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005388_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005390_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005390_SpawnList.inc.c"
@@ -278,81 +298,94 @@ s16 spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005394_ExitList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020052F0_Cmds_02005394_ExitList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_020052F0_Cmds_020053A0_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_020052F0_Cmds_020053A0_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_020052F0_Cmds_020053A0_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020052F0_Cmds_020053A0_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020052F0_Cmds_020053A0_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd spot20_scene_02000070_AltHeaders_020054B0_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020054B0_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005508_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005508_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005508_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005508_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005508_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005518_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005518_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005518_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005518_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005518_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005548_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005548_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005548_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005548_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005548_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005550_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005550_SpawnList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005554_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005554_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005554_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005554_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020054B0_Cmds_02005554_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd spot20_scene_02000070_AltHeaders_020055D0_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020055D0_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005628_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005628_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005628_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005628_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005628_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005638_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005638_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005638_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005638_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005638_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005668_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005668_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005668_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005668_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005668_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005670_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005670_SpawnList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005674_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005674_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005674_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005674_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020055D0_Cmds_02005674_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd spot20_scene_02000070_AltHeaders_020056D0_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020056D0_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005730_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005730_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005730_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005730_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005730_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005740_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005740_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005740_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005740_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005740_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005770_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005770_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005770_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005770_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005770_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005778_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020056D0_Cmds_02005778_SpawnList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_020056D0_Cmds_0200577C_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_020056D0_Cmds_0200577C_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_020056D0_Cmds_0200577C_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_020056D0_Cmds_0200577C_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_020056D0_Cmds_0200577C_EnvLightSettingsList.inc.c"
-};
+    };
 
 Vec3s spot20_scenePathList_005844_020057D4_Points[] = {
 #include "assets/scenes/overworld/spot20/spot20_scenePathList_005844_020057D4_Points.inc.c"
@@ -370,73 +403,85 @@ SceneCmd spot20_scene_02000070_AltHeaders_02005860_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005860_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_02005860_Cmds_020058B8_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02005860_Cmds_020058B8_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_02005860_Cmds_020058B8_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005860_Cmds_020058B8_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005860_Cmds_020058B8_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_02005860_Cmds_020058C8_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02005860_Cmds_020058C8_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_02005860_Cmds_020058C8_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005860_Cmds_020058C8_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005860_Cmds_020058C8_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_02005860_Cmds_020058F8_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_02005860_Cmds_020058F8_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_02005860_Cmds_020058F8_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005860_Cmds_020058F8_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005860_Cmds_020058F8_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_02005860_Cmds_02005900_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005860_Cmds_02005900_SpawnList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_02005860_Cmds_02005904_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_02005860_Cmds_02005904_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_02005860_Cmds_02005904_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005860_Cmds_02005904_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005860_Cmds_02005904_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd spot20_scene_02000070_AltHeaders_02005960_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005960_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_02005960_Cmds_020059B8_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02005960_Cmds_020059B8_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_02005960_Cmds_020059B8_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005960_Cmds_020059B8_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005960_Cmds_020059B8_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_02005960_Cmds_020059C8_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02005960_Cmds_020059C8_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_02005960_Cmds_020059C8_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005960_Cmds_020059C8_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005960_Cmds_020059C8_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_02005960_Cmds_020059F8_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_02005960_Cmds_020059F8_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_02005960_Cmds_020059F8_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005960_Cmds_020059F8_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005960_Cmds_020059F8_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_02005960_Cmds_02005A00_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005960_Cmds_02005A00_SpawnList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_02005960_Cmds_02005A04_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_02005960_Cmds_02005A04_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_02005960_Cmds_02005A04_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005960_Cmds_02005A04_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005960_Cmds_02005A04_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd spot20_scene_02000070_AltHeaders_02005AE0_Cmds[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005AE0_Cmds.inc.c"
 };
 
-ActorEntry spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B38_PlayerEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B38_PlayerEntryList] = {
+ActorEntry spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B38_PlayerEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B38_PlayerEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B38_PlayerEntryList.inc.c"
-};
+    };
 
-TransitionActorEntry spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B48_TransitionActorEntryList[LENGTH_spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B48_TransitionActorEntryList] = {
+TransitionActorEntry spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B48_TransitionActorEntryList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B48_TransitionActorEntryList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B48_TransitionActorEntryList.inc.c"
-};
+    };
 
-RomFile spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B78_RoomList[LENGTH_spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B78_RoomList] = {
+RomFile spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B78_RoomList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B78_RoomList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B78_RoomList.inc.c"
-};
+    };
 
 Spawn spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B80_SpawnList[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B80_SpawnList.inc.c"
 };
 
-EnvLightSettings spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B84_EnvLightSettingsList[LENGTH_spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B84_EnvLightSettingsList] = {
+EnvLightSettings spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B84_EnvLightSettingsList
+    [LENGTH_spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B84_EnvLightSettingsList] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_02000070_AltHeaders_02005AE0_Cmds_02005B84_EnvLightSettingsList.inc.c"
-};
+    };
 
 CutsceneData gLonLonRanchIntroCs[] = {
 #include "assets/scenes/overworld/spot20/gLonLonRanchIntroCs.csdata.inc.c"
@@ -454,15 +499,18 @@ u64 spot20_scene_00005FB8_TLUT[] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_0000C1E0_CITex.tlut.rgba16.inc.c"
 };
 
-u64 spot20_scene_00005FE0_CITex[TEX_LEN(u64, spot20_scene_00005FE0_CITex_WIDTH, spot20_scene_00005FE0_CITex_HEIGHT, 8)] = {
+u64 spot20_scene_00005FE0_CITex[TEX_LEN(u64, spot20_scene_00005FE0_CITex_WIDTH, spot20_scene_00005FE0_CITex_HEIGHT,
+                                        8)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_00005FE0_CITex.ci8.tlut_spot20_scene_00005DB0_TLUT.inc.c"
 };
 
-u64 spot20_scene_000067E0_CITex[TEX_LEN(u64, spot20_scene_000067E0_CITex_WIDTH, spot20_scene_000067E0_CITex_HEIGHT, 8)] = {
+u64 spot20_scene_000067E0_CITex[TEX_LEN(u64, spot20_scene_000067E0_CITex_WIDTH, spot20_scene_000067E0_CITex_HEIGHT,
+                                        8)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_000067E0_CITex.ci8.tlut_spot20_scene_00005DB0_TLUT.inc.c"
 };
 
-u64 spot20_scene_000069E0_CITex[TEX_LEN(u64, spot20_scene_000069E0_CITex_WIDTH, spot20_scene_000069E0_CITex_HEIGHT, 8)] = {
+u64 spot20_scene_000069E0_CITex[TEX_LEN(u64, spot20_scene_000069E0_CITex_WIDTH, spot20_scene_000069E0_CITex_HEIGHT,
+                                        8)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_000069E0_CITex.ci8.tlut_spot20_scene_00005DB0_TLUT.inc.c"
 };
 
@@ -474,7 +522,8 @@ u64 gLonLonRanchDayWindowTex[TEX_LEN(u64, gLonLonRanchDayWindowTex_WIDTH, gLonLo
 #include "assets/scenes/overworld/spot20/gLonLonRanchDayWindowTex.rgba16.inc.c"
 };
 
-u64 spot20_scene_000091E0_CITex[TEX_LEN(u64, spot20_scene_000091E0_CITex_WIDTH, spot20_scene_000091E0_CITex_HEIGHT, 8)] = {
+u64 spot20_scene_000091E0_CITex[TEX_LEN(u64, spot20_scene_000091E0_CITex_WIDTH, spot20_scene_000091E0_CITex_HEIGHT,
+                                        8)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_000091E0_CITex.ci8.tlut_spot20_scene_00005DB0_TLUT.inc.c"
 };
 
@@ -490,19 +539,23 @@ u64 spot20_scene_0000ABE0_Tex[TEX_LEN(u64, spot20_scene_0000ABE0_Tex_WIDTH, spot
 #include "assets/scenes/overworld/spot20/spot20_scene_0000ABE0_Tex.rgba16.inc.c"
 };
 
-u64 spot20_scene_0000BBE0_CITex[TEX_LEN(u64, spot20_scene_0000BBE0_CITex_WIDTH, spot20_scene_0000BBE0_CITex_HEIGHT, 8)] = {
+u64 spot20_scene_0000BBE0_CITex[TEX_LEN(u64, spot20_scene_0000BBE0_CITex_WIDTH, spot20_scene_0000BBE0_CITex_HEIGHT,
+                                        8)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_0000BBE0_CITex.ci8.tlut_spot20_scene_00005DB0_TLUT.inc.c"
 };
 
-u64 spot20_scene_0000BDE0_CITex[TEX_LEN(u64, spot20_scene_0000BDE0_CITex_WIDTH, spot20_scene_0000BDE0_CITex_HEIGHT, 8)] = {
+u64 spot20_scene_0000BDE0_CITex[TEX_LEN(u64, spot20_scene_0000BDE0_CITex_WIDTH, spot20_scene_0000BDE0_CITex_HEIGHT,
+                                        8)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_0000BDE0_CITex.ci8.tlut_spot20_scene_00005DB0_TLUT.inc.c"
 };
 
-u64 spot20_scene_0000C1E0_CITex[TEX_LEN(u64, spot20_scene_0000C1E0_CITex_WIDTH, spot20_scene_0000C1E0_CITex_HEIGHT, 4)] = {
+u64 spot20_scene_0000C1E0_CITex[TEX_LEN(u64, spot20_scene_0000C1E0_CITex_WIDTH, spot20_scene_0000C1E0_CITex_HEIGHT,
+                                        4)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_0000C1E0_CITex.ci4.inc.c"
 };
 
-u64 spot20_scene_0000C9E0_CITex[TEX_LEN(u64, spot20_scene_0000C9E0_CITex_WIDTH, spot20_scene_0000C9E0_CITex_HEIGHT, 8)] = {
+u64 spot20_scene_0000C9E0_CITex[TEX_LEN(u64, spot20_scene_0000C9E0_CITex_WIDTH, spot20_scene_0000C9E0_CITex_HEIGHT,
+                                        8)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_0000C9E0_CITex.ci8.tlut_spot20_scene_00005DB0_TLUT.inc.c"
 };
 
@@ -526,11 +579,13 @@ u64 spot20_scene_0000F1E0_Tex[TEX_LEN(u64, spot20_scene_0000F1E0_Tex_WIDTH, spot
 #include "assets/scenes/overworld/spot20/spot20_scene_0000F1E0_Tex.i4.inc.c"
 };
 
-u64 spot20_scene_0000F9E0_CITex[TEX_LEN(u64, spot20_scene_0000F9E0_CITex_WIDTH, spot20_scene_0000F9E0_CITex_HEIGHT, 8)] = {
+u64 spot20_scene_0000F9E0_CITex[TEX_LEN(u64, spot20_scene_0000F9E0_CITex_WIDTH, spot20_scene_0000F9E0_CITex_HEIGHT,
+                                        8)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_0000F9E0_CITex.ci8.tlut_spot20_scene_00005DB0_TLUT.inc.c"
 };
 
-u64 gLonLonRangeNightWindowsTex[TEX_LEN(u64, gLonLonRangeNightWindowsTex_WIDTH, gLonLonRangeNightWindowsTex_HEIGHT, 16)] = {
+u64 gLonLonRangeNightWindowsTex[TEX_LEN(u64, gLonLonRangeNightWindowsTex_WIDTH, gLonLonRangeNightWindowsTex_HEIGHT,
+                                        16)] = {
 #include "assets/scenes/overworld/spot20/gLonLonRangeNightWindowsTex.rgba16.inc.c"
 };
 
@@ -541,4 +596,3 @@ u64 spot20_scene_00010BE0_Tex[TEX_LEN(u64, spot20_scene_00010BE0_Tex_WIDTH, spot
 u64 spot20_scene_00010E20_Tex[TEX_LEN(u64, spot20_scene_00010E20_Tex_WIDTH, spot20_scene_00010E20_Tex_HEIGHT, 8)] = {
 #include "assets/scenes/overworld/spot20/spot20_scene_00010E20_Tex.ia8.inc.c"
 };
-

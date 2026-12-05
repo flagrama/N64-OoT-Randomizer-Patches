@@ -1,0 +1,23 @@
+diff --git a/src/overlays/actors/ovl_Demo_Effect/z_demo_effect.c b/src/overlays/actors/ovl_Demo_Effect/z_demo_effect.c
+index c5f427e04..6cd7eee85 100644
+--- a/src/overlays/actors/ovl_Demo_Effect/z_demo_effect.c
++++ b/src/overlays/actors/ovl_Demo_Effect/z_demo_effect.c
+@@ -765,7 +765,7 @@ void DemoEffect_UpdateTimeWarpReturnFromChamberOfSages(DemoEffect* this, PlaySta
+ 
+     this->timeWarp.shrinkTimer++;
+ 
+-    if (this->timeWarp.shrinkTimer > 250) {
++    if (this->timeWarp.shrinkTimer > 250 || Cutscene_SkipFadedOut(play)) {
+         if (gSaveContext.save.entranceIndex == ENTR_TEMPLE_OF_TIME_4) {
+             SET_EVENTCHKINF(EVENTCHKINF_C9);
+         }
+@@ -1601,7 +1601,8 @@ void DemoEffect_UpdateJewelChild(DemoEffect* this, PlayState* play) {
+         if (!GET_EVENTCHKINF(EVENTCHKINF_OPENED_DOOR_OF_TIME)) {
+             hasCue = (play->csCtx.state != CS_STATE_IDLE) && (play->csCtx.actorCues[this->cueChannel] != NULL);
+ 
+-            if (!hasCue) {
++            // A skipped cutscene ends before the door has opened
++            if (!hasCue && !this->jewel.isPositionInit) {
+                 this->effectFlags |= 0x1;
+                 return;
+             }

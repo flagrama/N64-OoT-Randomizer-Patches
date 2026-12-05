@@ -1,0 +1,20 @@
+/**
+ * Randomizer exit logic: root region
+ *
+ * DEFINE_EXIT should be used for every connection between two regions
+ *    - Argument 1: Region the exit leaves from (RegionEnum)
+ *    - Argument 2: Region the exit leads to (RegionEnum)
+ *    - Argument 3: Rule that must hold to use the exit
+ */
+DEFINE_EXIT(ROOT, KOKIRI_FOREST,
+    IS_CHILD)
+DEFINE_EXIT(ROOT, TEMPLE_OF_TIME,
+    IS_ADULT && CAN_TIME_TRAVEL)
+DEFINE_EXIT(ROOT, SACRED_FOREST_MEADOW,
+    CAN_PLAY(ITEM_SONG_MINUET) && (IS_CHILD || CAN_TIME_TRAVEL))
+DEFINE_EXIT(ROOT, DEATH_MOUNTAIN_CRATER_CENTRAL,
+    CAN_PLAY(ITEM_SONG_BOLERO) && (IS_CHILD || CAN_TIME_TRAVEL))
+DEFINE_EXIT(ROOT, SHADOW_TEMPLE_LOBBY,
+    IS_ADULT && CAN_TIME_TRAVEL && CAN_PLAY(ITEM_SONG_NOCTURNE) && (HAS(ITEM_HOOKSHOT) || HAS(ITEM_BOOTS_HOVER)) && CAN_USE(ITEM_LENS_OF_TRUTH) && CAN_USE(ITEM_DINS_FIRE))
+DEFINE_EXIT(ROOT, DESERT_COLOSSUS,
+    CAN_PLAY(ITEM_SONG_REQUIEM) && (IS_CHILD || CAN_TIME_TRAVEL))

@@ -1,5 +1,5 @@
 diff --git a/src/overlays/actors/ovl_En_Po_Relay/z_en_po_relay.c b/src/overlays/actors/ovl_En_Po_Relay/z_en_po_relay.c
-index 6d795095e..eb8c5b717 100644
+index 6d795095e..a2c9d2d1a 100644
 --- a/src/overlays/actors/ovl_En_Po_Relay/z_en_po_relay.c
 +++ b/src/overlays/actors/ovl_En_Po_Relay/z_en_po_relay.c
 @@ -130,6 +130,7 @@ void EnPoRelay_Init(Actor* thisx, PlayState* play) {
@@ -10,16 +10,17 @@ index 6d795095e..eb8c5b717 100644
          Actor_SetTextWithPrefix(play, &this->actor, 65);
          this->textId = this->actor.textId;
          EnPoRelay_SetupIdle(this);
-@@ -169,7 +170,7 @@ void EnPoRelay_SetupRace(EnPoRelay* this) {
+@@ -169,7 +170,8 @@ void EnPoRelay_SetupRace(EnPoRelay* this) {
      EnPoRelay_Vec3sToVec3f(&vec, &sPathPoints[this->pathPoint]);
      this->actionTimer = ((s16)(this->actor.shape.rot.y - this->actor.world.rot.y - 0x8000) >> 0xB) % 32U;
      Interface_SetTimer(0);
 -    this->hookshotSlotFull = INV_CONTENT(ITEM_HOOKSHOT) != ITEM_NONE;
-+    this->hookshotSlotFull = (INV_CONTENT(ITEM_HOOKSHOT) != ITEM_NONE && !gSaveContext.save.randomizer.shuffleChests) || this->flagCleared;
++    this->hookshotSlotFull =
++        gSaveContext.save.randomizer.shuffleChests ? this->flagCleared : INV_CONTENT(ITEM_HOOKSHOT) != ITEM_NONE;
      this->yawTowardsPathPoint = Actor_WorldYawTowardPoint(&this->actor, &vec);
      this->actor.flags |= ACTOR_FLAG_LOCK_ON_DISABLED;
      Actor_PlaySfx(&this->actor, NA_SE_EN_PO_LAUGH);
-@@ -363,7 +364,7 @@ void EnPoRelay_DisappearAndReward(EnPoRelay* this, PlayState* play) {
+@@ -363,7 +365,7 @@ void EnPoRelay_DisappearAndReward(EnPoRelay* this, PlayState* play) {
          }
      }
      if (Math_StepToF(&this->actor.scale.x, 0.0f, 0.001f) != 0) {

@@ -1,0 +1,12 @@
+#ifdef VTX
+// up is the down glyph with T flipped
+VTX(106, 46, 0, 0, 16 << 5, 0xFF, 0xFF, 0xFF, 0xFF),           // 0
+    VTX(116, 46, 0, 16 << 5, 16 << 5, 0xFF, 0xFF, 0xFF, 0xFF), // 1
+    VTX(106, 36, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF),             // 2
+    VTX(116, 36, 0, 16 << 5, 0, 0xFF, 0xFF, 0xFF, 0xFF),       // 3
+    // down
+    VTX(106, -32, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF),             // 4
+    VTX(116, -32, 0, 16 << 5, 0, 0xFF, 0xFF, 0xFF, 0xFF),       // 5
+    VTX(106, -42, 0, 0, 16 << 5, 0xFF, 0xFF, 0xFF, 0xFF),       // 6
+    VTX(116, -42, 0, 16 << 5, 16 << 5, 0xFF, 0xFF, 0xFF, 0xFF), // 7
+#endif

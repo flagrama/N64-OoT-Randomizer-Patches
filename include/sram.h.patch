@@ -1,19 +1,76 @@
 diff --git a/include/sram.h b/include/sram.h
-index f683be8a0..94dfc73cb 100644
+index f683be8a0..776da2583 100644
 --- a/include/sram.h
 +++ b/include/sram.h
-@@ -11,12 +11,13 @@ typedef struct SramContext {
+@@ -1,6 +1,7 @@
+ #ifndef SRAM_H
+ #define SRAM_H
+ 
++#include "stddef.h"
+ #include "ultra64/ultratypes.h"
+ 
+ struct FileSelectState;
+@@ -11,15 +12,48 @@ typedef struct SramContext {
  } SramContext; // size = 0x4
  
  #define SRAM_SIZE 0x8000
 -#define SRAM_HEADER_SIZE 0x10
 +#define SRAM_HEADER_SIZE 0x11
  
++// The magic comes first so that settings added after it never move it: other versions look for it to tell whose
++// saves these are.
  typedef enum SramHeaderField {
-     /* 0x00 */ SRAM_HEADER_SOUND,
-     /* 0x01 */ SRAM_HEADER_Z_TARGET,
-     /* 0x02 */ SRAM_HEADER_LANGUAGE,
-+               SRAM_HEADER_QUICKTEXT,
-     /* 0x03 */ SRAM_HEADER_MAGIC // must be the value in `sSramDefaultHeader` for save to be considered valid
+-    /* 0x00 */ SRAM_HEADER_SOUND,
+-    /* 0x01 */ SRAM_HEADER_Z_TARGET,
+-    /* 0x02 */ SRAM_HEADER_LANGUAGE,
+-    /* 0x03 */ SRAM_HEADER_MAGIC // must be the value in `sSramDefaultHeader` for save to be considered valid
++    /* 0x00 */ SRAM_HEADER_MAGIC, // must be the value in `sSramDefaultHeader` for save to be considered valid
++    /* 0x09 */ SRAM_HEADER_SETTINGS = 9
  } SramHeaderField;
  
++// The magic is four number bytes followed by the text "ZELDA". The third number is raised when saves stop being
++// compatible, the fourth when the settings do.
++#define SRAM_MAGIC_NUMBERS_SIZE 4
++#define SRAM_MAGIC_TEXT_SIZE 5
++#define SRAM_MAGIC_SAVE_VERSION 2
++#define SRAM_MAGIC_SETTINGS_VERSION 0
++
++typedef enum SramFormat {
++    SRAM_FORMAT_CURRENT,
++    SRAM_FORMAT_STALE_HEADER, // blank, or this version's saves with other settings
++    // From here on the data belongs to something else, and nothing may be written until the player resets it.
++    SRAM_FORMAT_OLDER,
++    SRAM_FORMAT_NEWER,
++    SRAM_FORMAT_OTHER_GAME
++} SramFormat;
++
++// masks within SRAM_HEADER_SETTINGS
++typedef enum SramHeaderSetting {
++    SRAM_HEADER_SOUND = 3 << 0,
++    SRAM_HEADER_Z_TARGET = 1 << 2,
++    SRAM_HEADER_LANGUAGE = 3 << 3,
++    SRAM_HEADER_QUICKTEXT = 1 << 5,
++    SRAM_HEADER_FAST_PUSH = 1 << 6,
++    SRAM_HEADER_NAVI_ON_C_UP = 1 << 7,
++} SramHeaderSetting;
++
++#define SRAM_HEADER_VALUE(setting, value) (((value) << __builtin_ctz(setting)) & (setting))
++#define SRAM_HEADER_GET(sramCtx, setting) \
++    (((sramCtx)->readBuff[SRAM_HEADER_SETTINGS] & (setting)) >> __builtin_ctz(setting))
++#define SRAM_HEADER_SET(sramCtx, setting, value)                                                    \
++    ((sramCtx)->readBuff[SRAM_HEADER_SETTINGS] =                                                    \
++         ((sramCtx)->readBuff[SRAM_HEADER_SETTINGS] & ~(setting)) | SRAM_HEADER_VALUE(setting, value))
++
+ extern u16 gSramSlotOffsets[];
+ 
+ void Sram_InitNewSave(void);
+@@ -31,6 +65,9 @@ void Sram_InitSave(struct FileSelectState* fileSelect, SramContext* sramCtx);
+ void Sram_EraseSave(struct FileSelectState* fileSelect, SramContext* sramCtx);
+ void Sram_CopySave(struct FileSelectState* fileSelect, SramContext* sramCtx);
+ void Sram_WriteSramHeader(SramContext* sramCtx);
++SramFormat Sram_GetFormat(SramContext* sramCtx);
++const u8* Sram_GetOlderVersionName(SramContext* sramCtx, size_t slotNum);
++void Sram_Reset(struct FileSelectState* fileSelect, SramContext* sramCtx);
+ void Sram_InitSram(struct GameState* gameState, SramContext* sramCtx);
+ void Sram_Alloc(struct GameState* gameState, SramContext* sramCtx);
+ void Sram_Init(struct GameState* gameState, SramContext* sramCtx);

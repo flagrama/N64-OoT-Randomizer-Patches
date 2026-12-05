@@ -1,0 +1,41 @@
+diff --git a/src/code/z_kanfont.c b/src/code/z_kanfont.c
+index e12921fb8..d136a3373 100644
+--- a/src/code/z_kanfont.c
++++ b/src/code/z_kanfont.c
+@@ -62,17 +62,25 @@ void Font_LoadMessageBoxIcon(Font* font, u16 icon) {
+  * the font buffer.
+  */
+ void Font_LoadOrderedFont(Font* font) {
++#if !OOT_RANDOMIZER
+     s32 size;
+     s32 len;
+     s32 codePointIndex;
+     s32 fontBufIndex;
+     u32 offset;
+     const char* messageDataStart;
++#endif
+ #if PLATFORM_IQUE
+     u16* msgBufWide;
+ #endif
+ 
+-#if OOT_NTSC && !PLATFORM_IQUE
++#if OOT_RANDOMIZER
++    // The NTSC glyphs, already in filename character order
++    DMA_REQUEST_SYNC(font->fontBuf, (uintptr_t)_file_select_font_staticSegmentRomStart,
++                     (uintptr_t)_file_select_font_staticSegmentRomEnd -
++                         (uintptr_t)_file_select_font_staticSegmentRomStart,
++                     "../z_kanfont.c", __LINE__);
++#elif OOT_NTSC && !PLATFORM_IQUE
+     messageDataStart = (const char*)_jpn_message_data_staticSegmentStart;
+     font->msgOffset = _message_0xFFFC_jpn - messageDataStart;
+     size = font->msgLength = _message_0xFFFD_jpn - _message_0xFFFC_jpn;
+@@ -150,3 +158,9 @@ void Font_LoadOrderedFont(Font* font) {
+     }
+ #endif
+ }
++
++void Font_LoadCharset(Font* font) {
++    DMA_REQUEST_SYNC(font->charsetBuf, (uintptr_t)_nes_font_staticSegmentRomStart,
++                     (uintptr_t)_nes_font_staticSegmentRomEnd - (uintptr_t)_nes_font_staticSegmentRomStart,
++                     "../z_kanfont.c", __LINE__);
++}

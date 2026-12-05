@@ -1,0 +1,16 @@
+diff --git a/src/overlays/actors/ovl_En_Ko/z_en_ko.c b/src/overlays/actors/ovl_En_Ko/z_en_ko.c
+index 8160e021f..078d2e7b2 100644
+--- a/src/overlays/actors/ovl_En_Ko/z_en_ko.c
++++ b/src/overlays/actors/ovl_En_Ko/z_en_ko.c
+@@ -1115,6 +1115,11 @@ void func_80A98CD8(EnKo* this) {
+ 
+ // Used to fetch actor animation?
+ s32 EnKo_GetForestQuestState2(EnKo* this) {
++    // The two states differ with the letter but no emerald. The Kokiri guarding the exit is left out because he
++    // keeps blocking until the emerald.
++    if (gSaveContext.save.randomizer.generated && ENKO_TYPE != ENKO_TYPE_CHILD_3) {
++        return EnKo_GetForestQuestState(this);
++    }
+     if (LINK_IS_ADULT) {
+         return CHECK_QUEST_ITEM(QUEST_MEDALLION_FOREST) ? ENKO_FQS_ADULT_SAVED : ENKO_FQS_ADULT_ENEMY;
+     }

@@ -1,8 +1,8 @@
 diff --git a/assets/textures/do_action_static/do_action_static.c b/assets/textures/do_action_static/do_action_static.c
-index 646a3edb6..85e332102 100644
+index 646a3edb6..8be6ee423 100644
 --- a/assets/textures/do_action_static/do_action_static.c
 +++ b/assets/textures/do_action_static/do_action_static.c
-@@ -240,6 +240,10 @@ u64 gNum8DoActionENGTex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT,
+@@ -240,6 +240,14 @@ u64 gNum8DoActionENGTex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT,
  #include "assets/textures/do_action_static/gNum8DoActionENGTex.ia4.inc.c"
  };
  
@@ -10,6 +10,38 @@ index 646a3edb6..85e332102 100644
 +#include "assets/textures/do_action_static/skip_eng.ia4.inc.c"
 +};
 +
++u64 gSpoilDoActionENGTex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT, 4)] = {
++#include "assets/textures/do_action_static/spoil_eng.ia4.inc.c"
++};
++
  #if OOT_PAL
  
  // German
+@@ -360,6 +368,14 @@ u64 gNum8DoActionGERTex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT,
+ #include "assets/textures/do_action_static/gNum8DoActionGERTex.ia4.inc.c"
+ };
+ 
++u64 gSkipDoActionGERTex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT, 4)] = {
++#include "assets/textures/do_action_static/skip_eng.ia4.inc.c"
++};
++
++u64 gSpoilDoActionGERTex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT, 4)] = {
++#include "assets/textures/do_action_static/spoil_eng.ia4.inc.c"
++};
++
+ // French
+ 
+ u64 gAttackDoActionFRATex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT, 4)] = {
+@@ -478,4 +494,12 @@ u64 gNum8DoActionFRATex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT,
+ #include "assets/textures/do_action_static/gNum8DoActionFRATex.ia4.inc.c"
+ };
+ 
++u64 gSkipDoActionFRATex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT, 4)] = {
++#include "assets/textures/do_action_static/skip_eng.ia4.inc.c"
++};
++
++u64 gSpoilDoActionFRATex[TEX_LEN(u64, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT, 4)] = {
++#include "assets/textures/do_action_static/spoil_eng.ia4.inc.c"
++};
++
+ #endif

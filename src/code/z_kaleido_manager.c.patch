@@ -1,0 +1,85 @@
+diff --git a/src/code/z_kaleido_manager.c b/src/code/z_kaleido_manager.c
+index a24c6cf21..0d68e860a 100644
+--- a/src/code/z_kaleido_manager.c
++++ b/src/code/z_kaleido_manager.c
+@@ -1,12 +1,14 @@
+ #include "libu64/debug.h"
+ #include "libu64/overlay.h"
+ #include "array_count.h"
++#include "attributes.h"
+ #include "kaleido_manager.h"
+ #include "printf.h"
+ #include "segment_symbols.h"
+ #include "terminal.h"
+ #include "translation.h"
+ #include "play_state.h"
++#include "zelda_arena.h"
+ 
+ #define KALEIDO_OVERLAY(name, nameString)                                                              \
+     {                                                                                                  \
+@@ -18,14 +20,14 @@ KaleidoMgrOverlay gKaleidoMgrOverlayTable[] = {
+     KALEIDO_OVERLAY(player_actor, "player_actor"),
+ };
+ 
+-void* sKaleidoAreaPtr = NULL;
+ KaleidoMgrOverlay* gKaleidoMgrCurOvl = NULL;
+ u8 gBossMarkState = 0;
+ 
+ void KaleidoManager_LoadOvl(KaleidoMgrOverlay* ovl) {
+-    LOG_UTILS_CHECK_NULL_POINTER("KaleidoArea_allocp", sKaleidoAreaPtr, "../z_kaleido_manager.c", 99);
++    u32 size = (uintptr_t)ovl->vramEnd - (uintptr_t)ovl->vramStart;
+ 
+-    ovl->loadedRamAddr = sKaleidoAreaPtr;
++    ovl->loadedRamAddr = ZELDA_ARENA_MALLOC_R(size, "../z_kaleido_manager.c", __LINE__);
++    LOG_UTILS_CHECK_NULL_POINTER("KaleidoArea_allocp", ovl->loadedRamAddr, "../z_kaleido_manager.c", __LINE__);
+     Overlay_Load(ovl->file.vromStart, ovl->file.vromEnd, ovl->vramStart, ovl->vramEnd, ovl->loadedRamAddr);
+ 
+     PRINTF_COLOR_GREEN();
+@@ -41,36 +43,13 @@ void KaleidoManager_LoadOvl(KaleidoMgrOverlay* ovl) {
+ void KaleidoManager_ClearOvl(KaleidoMgrOverlay* ovl) {
+     if (ovl->loadedRamAddr != NULL) {
+         ovl->offset = 0;
+-        bzero(ovl->loadedRamAddr, (uintptr_t)ovl->vramEnd - (uintptr_t)ovl->vramStart);
++        ZELDA_ARENA_FREE(ovl->loadedRamAddr, "../z_kaleido_manager.c", __LINE__);
+         ovl->loadedRamAddr = NULL;
+         gKaleidoMgrCurOvl = NULL;
+     }
+ }
+ 
+-void KaleidoManager_Init(PlayState* play) {
+-    s32 largestSize = 0;
+-    s32 size;
+-    u32 i;
+-
+-    for (i = 0; i < ARRAY_COUNT(gKaleidoMgrOverlayTable); i++) {
+-        size = (uintptr_t)gKaleidoMgrOverlayTable[i].vramEnd - (uintptr_t)gKaleidoMgrOverlayTable[i].vramStart;
+-        if (size > largestSize) {
+-            largestSize = size;
+-        }
+-    }
+-
+-    PRINTF_COLOR_GREEN();
+-    PRINTF(T("KaleidoArea の最大サイズは %d バイトを確保します\n", "The maximum size of KaleidoArea is %d bytes\n"),
+-           largestSize);
+-    PRINTF_RST();
+-
+-    sKaleidoAreaPtr = GAME_STATE_ALLOC(&play->state, largestSize, "../z_kaleido_manager.c", 150);
+-    LOG_UTILS_CHECK_NULL_POINTER("KaleidoArea_allocp", sKaleidoAreaPtr, "../z_kaleido_manager.c", 151);
+-
+-    PRINTF_COLOR_GREEN();
+-    PRINTF("KaleidoArea %08x - %08x\n", sKaleidoAreaPtr, (uintptr_t)sKaleidoAreaPtr + largestSize);
+-    PRINTF_RST();
+-
++void KaleidoManager_Init(UNUSED PlayState* play) {
+     gKaleidoMgrCurOvl = NULL;
+ }
+ 
+@@ -79,8 +58,6 @@ void KaleidoManager_Destroy(void) {
+         KaleidoManager_ClearOvl(gKaleidoMgrCurOvl);
+         gKaleidoMgrCurOvl = NULL;
+     }
+-
+-    sKaleidoAreaPtr = NULL;
+ }
+ 
+ // NOTE: this function looks messed up and probably doesn't work how it was intended to

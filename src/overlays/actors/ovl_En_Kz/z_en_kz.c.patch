@@ -1,0 +1,31 @@
+diff --git a/src/overlays/actors/ovl_En_Kz/z_en_kz.c b/src/overlays/actors/ovl_En_Kz/z_en_kz.c
+index 81cdd79b2..f77c894a7 100644
+--- a/src/overlays/actors/ovl_En_Kz/z_en_kz.c
++++ b/src/overlays/actors/ovl_En_Kz/z_en_kz.c
+@@ -8,6 +8,7 @@
+ 
+ #include "libc64/math64.h"
+ #include "attributes.h"
++#include "controller.h"
+ #include "gfx.h"
+ #include "gfx_setupdl.h"
+ #include "segmented_address.h"
+@@ -464,12 +465,17 @@ void EnKz_Mweep(EnKz* this, PlayState* play) {
+     subCamEye.y += -100.0f;
+     subCamEye.z += 260.0f;
+     Play_SetCameraAtEye(play, this->subCamId, &subCamAt, &subCamEye);
+-    if ((EnKz_FollowPath(this, play) == 1) && (this->waypoint == 0)) {
++
++    // Cutscene skipping
++    bool skipped = Cutscene_PollInstantSkip(play);
++
++    if (skipped || ((EnKz_FollowPath(this, play) == 1) && (this->waypoint == 0))) {
+         Animation_ChangeByInfo(&this->skelanime, sAnimationInfo, ENKZ_ANIM_1);
+         Inventory_ReplaceItem(play, ITEM_BOTTLE_RUTOS_LETTER, ITEM_BOTTLE_EMPTY);
+         EnKz_SetMovedPos(this, play);
+         SET_EVENTCHKINF(EVENTCHKINF_GAVE_LETTER_TO_KING_ZORA);
+         this->actor.speed = 0.0;
++        Cutscene_SetSkippable(play, false);
+         this->actionFunc = EnKz_StopMweep;
+     }
+     if (this->skelanime.curFrame == 13.0f) {

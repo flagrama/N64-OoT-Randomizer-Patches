@@ -1,0 +1,22 @@
+diff --git a/src/overlays/actors/ovl_Bg_Spot15_Rrbox/z_bg_spot15_rrbox.c b/src/overlays/actors/ovl_Bg_Spot15_Rrbox/z_bg_spot15_rrbox.c
+index cb9d19ae4..244fafb9d 100644
+--- a/src/overlays/actors/ovl_Bg_Spot15_Rrbox/z_bg_spot15_rrbox.c
++++ b/src/overlays/actors/ovl_Bg_Spot15_Rrbox/z_bg_spot15_rrbox.c
+@@ -277,7 +277,7 @@ void func_808B4194(BgSpot15Rrbox* this, PlayState* play) {
+ 
+     this->unk_174 += 0.5f;
+ 
+-    this->unk_174 = CLAMP_MAX(this->unk_174, 2.0f);
++    this->unk_174 = CLAMP_MAX(this->unk_174, gSaveContext.fastPushSetting ? 4.0f : 2.0f);
+ 
+     approxFResult = Math_StepToF(&this->unk_178, 20.0f, this->unk_174);
+ 
+@@ -309,7 +309,7 @@ void func_808B4194(BgSpot15Rrbox* this, PlayState* play) {
+         this->dyna.unk_150 = 0.0f;
+         this->unk_178 = 0.0f;
+         this->unk_174 = 0.0f;
+-        this->unk_168 = 10;
++        this->unk_168 = gSaveContext.fastPushSetting ? 1 : 10;
+         func_808B4084(this, play);
+     }
+     Actor_PlaySfx(actor, NA_SE_EV_ROCK_SLIDE - SFX_FLAG);

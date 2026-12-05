@@ -1,0 +1,21 @@
+diff --git a/src/overlays/actors/ovl_Elf_Msg/z_elf_msg.c b/src/overlays/actors/ovl_Elf_Msg/z_elf_msg.c
+index 3e7cd4222..7277acd26 100644
+--- a/src/overlays/actors/ovl_Elf_Msg/z_elf_msg.c
++++ b/src/overlays/actors/ovl_Elf_Msg/z_elf_msg.c
+@@ -11,6 +11,7 @@
+ #include "ichain.h"
+ #include "printf.h"
+ #include "regs.h"
++#include "save.h"
+ #include "sys_matrix.h"
+ #include "terminal.h"
+ #include "translation.h"
+@@ -126,7 +127,7 @@ void ElfMsg_Destroy(Actor* thisx, PlayState* play) {
+ 
+ s32 ElfMsg_GetMessageId(ElfMsg* this) {
+     // Negative message ID forces link to talk to Navi
+-    if (PARAMS_GET_NOSHIFT(this->actor.params, 15, 1)) {
++    if (PARAMS_GET_NOSHIFT(this->actor.params, 15, 1) || gSaveContext.naviOnCUpSetting) {
+         return PARAMS_GET_U(this->actor.params, 0, 8) + 0x100;
+     } else {
+         return -(PARAMS_GET_U(this->actor.params, 0, 8) + 0x100);

@@ -1,0 +1,28 @@
+diff --git a/src/overlays/actors/ovl_Boss_Ganondrof/z_boss_ganondrof.c b/src/overlays/actors/ovl_Boss_Ganondrof/z_boss_ganondrof.c
+index f8ad3c95b..9116582ed 100644
+--- a/src/overlays/actors/ovl_Boss_Ganondrof/z_boss_ganondrof.c
++++ b/src/overlays/actors/ovl_Boss_Ganondrof/z_boss_ganondrof.c
+@@ -977,9 +977,23 @@ void BossGanondrof_Death(BossGanondrof* this, PlayState* play) {
+         Actor_PlaySfx(&this->actor, NA_SE_EN_GOMA_LAST - SFX_FLAG);
+     }
+ 
++    if (Cutscene_SkipFadedOut(play)) {
++        if (this->deathState != DEATH_FINISH || this->timers[0] > 150) {
++            if (this->deathState <= DEATH_THROES) {
++                player->actor.world.pos.x = GND_BOSSROOM_CENTER_X - 200.0f;
++                player->actor.world.pos.z = GND_BOSSROOM_CENTER_Z;
++            }
++            this->deathState = DEATH_FINISH;
++            this->timers[0] = 150;
++        } else if (this->timers[0] < 150) {
++            this->timers[0] = 0;
++        }
++    }
++
+     switch (this->deathState) {
+         case DEATH_START:
+             Cutscene_StartManual(play, &play->csCtx);
++            Cutscene_SetSkippable(play, true);
+             Player_SetCsActionWithHaltedActors(play, &this->actor, PLAYER_CSACTION_1);
+             this->subCamId = Play_CreateSubCamera(play);
+             Play_ChangeCameraStatus(play, CAM_ID_MAIN, CAM_STAT_WAIT);

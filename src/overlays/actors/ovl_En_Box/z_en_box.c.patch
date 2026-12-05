@@ -1,5 +1,5 @@
 diff --git a/src/overlays/actors/ovl_En_Box/z_en_box.c b/src/overlays/actors/ovl_En_Box/z_en_box.c
-index c0042e520..1e35a4293 100644
+index c0042e520..a40230c2e 100644
 --- a/src/overlays/actors/ovl_En_Box/z_en_box.c
 +++ b/src/overlays/actors/ovl_En_Box/z_en_box.c
 @@ -8,6 +8,7 @@
@@ -10,14 +10,28 @@ index c0042e520..1e35a4293 100644
  #include "sequence.h"
  #include "sfx.h"
  #include "stack_pad.h"
-@@ -111,6 +112,14 @@ void EnBox_ClipToGround(EnBox* this, PlayState* play) {
+@@ -15,7 +16,6 @@
+ #include "sys_matrix.h"
+ #include "z_lib.h"
+ #include "audio.h"
+-#include "curve.h"
+ #include "effect.h"
+ #include "ocarina.h"
+ #include "play_state.h"
+@@ -111,6 +111,20 @@ void EnBox_ClipToGround(EnBox* this, PlayState* play) {
      }
  }
  
 +GetItemID EnBox_GetContentsGetItemID(EnBox* this, PlayState* play) {
 +    unsigned flag = ENBOX_GET_TREASURE_FLAG(&this->dyna.actor);
-+    if (gSaveContext.save.randomizer.shuffleChests && !(play->sceneId == SCENE_TREASURE_BOX_SHOP && flag < 0x0A)) {
-+        return gSaveContext.save.randomizer.chestContents[Randomizer_GetRandomizedChestContents(play->sceneId, flag)];
++    // The Treasure Chest Game puts this rupee in its reward chest, under the same flag, once the reward has been won
++    if (gSaveContext.save.randomizer.shuffleChests &&
++        ENBOX_GET_GET_ITEM_ID(&this->dyna.actor) != GI_RUPEE_PURPLE_LOSE) {
++        GetItemID getItemId = Randomizer_GetLocationItem(CHEST_LOCATION, play->sceneId, flag);
++
++        if (getItemId != GI_NONE) {
++            return getItemId;
++        }
 +    }
 +    return ENBOX_GET_GET_ITEM_ID(&this->dyna.actor);
 +}
@@ -25,29 +39,21 @@ index c0042e520..1e35a4293 100644
  void EnBox_Init(Actor* thisx, PlayState* play2) {
      PlayState* play = play2;
      EnBox* this = (EnBox*)thisx;
-@@ -133,6 +142,7 @@ void EnBox_Init(Actor* thisx, PlayState* play2) {
-     this->movementFlags = 0;
-     this->type = ENBOX_GET_TYPE(thisx);
-     this->iceSmokeTimer = 0;
-+    this->manuallyLoadedIceSmokeObject = false;
-     this->ocarinaState = ENBOX_OCARINA_STATE_IDLE;
-     this->dyna.actor.gravity = -5.5f;
-     this->switchFlag = this->dyna.actor.world.rot.z;
-@@ -214,6 +224,13 @@ void EnBox_Init(Actor* thisx, PlayState* play2) {
- void EnBox_Destroy(Actor* thisx, PlayState* play) {
-     EnBox* this = (EnBox*)thisx;
- 
-+    // Unload the manually loaded ice smoke effect
-+    if (this->manuallyLoadedIceSmokeObject) {
-+        if (Object_GetSlot(&play->objectCtx, OBJECT_FZ) != -1) {
-+            play->objectCtx.numEntries--;
-+        }
-+    }
+@@ -424,6 +438,13 @@ void EnBox_WaitOpen(EnBox* this, PlayState* play) {
+         frameCount = Animation_GetLastFrame(anim);
+         Animation_Change(&this->skelanime, anim, 1.5f, 0, frameCount, ANIMMODE_ONCE, 0.0f);
+         EnBox_SetupAction(this, EnBox_Open);
 +
-     DynaPoly_DeleteBgActor(play, &play->colCtx.dyna, this->dyna.bgId);
- }
- 
-@@ -446,7 +463,7 @@ void EnBox_WaitOpen(EnBox* this, PlayState* play) {
++        // Load the object for the ice smoke effect if the room has not loaded it
++        if (EnBox_GetContentsGetItemID(this, play) == GI_ICE_TRAP &&
++            Object_GetSlot(&play->objectCtx, OBJECT_FZ) == -1) {
++            Object_SpawnTemporary(&play->objectCtx, OBJECT_FZ);
++        }
++
+         if (this->unk_1F4 > 0) {
+             switch (this->type) {
+                 case ENBOX_TYPE_SMALL:
+@@ -446,7 +467,7 @@ void EnBox_WaitOpen(EnBox* this, PlayState* play) {
          Actor_WorldToActorCoords(&this->dyna.actor, &sp4C, &player->actor.world.pos);
          if (sp4C.z > -50.0f && sp4C.z < 0.0f && fabsf(sp4C.y) < 10.0f && fabsf(sp4C.x) < 20.0f &&
              Player_IsFacingActor(&this->dyna.actor, 0x3000, play)) {
@@ -56,19 +62,11 @@ index c0042e520..1e35a4293 100644
          }
          if (Flags_GetTreasure(play, ENBOX_GET_TREASURE_FLAG(&this->dyna.actor))) {
              EnBox_SetupAction(this, EnBox_Open);
-@@ -558,7 +575,15 @@ void EnBox_Update(Actor* thisx, PlayState* play) {
+@@ -558,7 +579,7 @@ void EnBox_Update(Actor* thisx, PlayState* play) {
              Actor_SetFocus(&this->dyna.actor, 40.0f);
      }
  
 -    if (ENBOX_GET_GET_ITEM_ID(&this->dyna.actor) == GI_ICE_TRAP && this->actionFunc == EnBox_Open &&
-+    if (EnBox_GetContentsGetItemID(this, play) == GI_ICE_TRAP) {
-+        // Spawn the object for the ice trap wind effect if the scene has not loaded it
-+        if (Object_GetSlot(&play->objectCtx, OBJECT_FZ) == -1) {
-+            Object_SpawnTemporary(&play->objectCtx, OBJECT_FZ);
-+            this->manuallyLoadedIceSmokeObject = true;
-+        }
-+    }
-+
 +    if (EnBox_GetContentsGetItemID(this, play) == GI_ICE_TRAP && this->actionFunc == EnBox_Open &&
          this->skelanime.curFrame > 45 && this->iceSmokeTimer < 100) {
          EnBox_SpawnIceSmoke(this, play);

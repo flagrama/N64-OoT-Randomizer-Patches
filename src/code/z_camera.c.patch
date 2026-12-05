@@ -1,0 +1,58 @@
+diff --git a/src/code/z_camera.c b/src/code/z_camera.c
+index 01574dcb3..076bbfedb 100644
+--- a/src/code/z_camera.c
++++ b/src/code/z_camera.c
+@@ -7489,13 +7489,15 @@ void Camera_Init(Camera* camera, UNUSED View* view, UNUSED CollisionContext* col
+             R_CAM_DATA(i) = sCamDataRegsInit[i];
+         }
+ 
++#if DEBUG_FEATURES_CAMERA
+         DebugCamera_Reset(camera, &D_8015BD80);
++#endif
+ #endif
+         sInitRegs = false;
+         PREG(88) = -1;
+     }
+     camera->play = D_8015BD7C = play;
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_CAMERA
+     DebugCamera_Init(&D_8015BD80, camera);
+ #endif
+     curUID = sNextUID;
+@@ -8190,7 +8192,7 @@ Vec3s Camera_Update(Camera* camera) {
+                sCameraSettings[camera->setting].cameraModes[camera->mode].funcIdx);
+     }
+ 
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_CAMERA
+     // enable/disable debug cam
+     if (CAMERA_CHECK_BTN(&D_8015BD7C->state.input[2], BTN_START)) {
+         gDebugCamEnabled ^= 1;
+@@ -8211,7 +8213,9 @@ Vec3s Camera_Update(Camera* camera) {
+         }
+         return D_8015BD80.sub.unk_104A;
+     }
++#endif
+ 
++#if DEBUG_FEATURES
+     OREG(0) &= ~8;
+ #endif
+ 
+@@ -8643,7 +8647,7 @@ s32 Camera_RequestBgCam(Camera* camera, s32 requestedBgCamIndex) {
+ }
+ 
+ Vec3s Camera_GetInputDir(Camera* camera) {
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_CAMERA
+     if (gDebugCamEnabled) {
+         return D_8015BD80.sub.unk_104A;
+     }
+@@ -8665,7 +8669,7 @@ s16 Camera_GetInputDirYaw(Camera* camera) {
+ }
+ 
+ Vec3s Camera_GetCamDir(Camera* camera) {
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_CAMERA
+     if (gDebugCamEnabled) {
+         return D_8015BD80.sub.unk_104A;
+     }

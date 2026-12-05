@@ -1,0 +1,49 @@
+diff --git a/src/overlays/actors/ovl_En_Am/z_en_am.c b/src/overlays/actors/ovl_En_Am/z_en_am.c
+index 43a2a9f56..bdc7e92df 100644
+--- a/src/overlays/actors/ovl_En_Am/z_en_am.c
++++ b/src/overlays/actors/ovl_En_Am/z_en_am.c
+@@ -21,6 +21,7 @@
+ #include "effect.h"
+ #include "play_state.h"
+ #include "player.h"
++#include "save.h"
+ 
+ #include "assets/objects/object_am/object_am.h"
+ 
+@@ -683,13 +684,15 @@ void EnAm_Statue(EnAm* this, PlayState* play) {
+     Player* player = GET_PLAYER(play);
+     f32 temp158f = this->dyna.unk_158;
+     s16 moveDir = 0;
++    // 1.0097389f keeps the distance per push the same over half as many steps of the sine
++    f32 speedScale = gSaveContext.fastPushSetting ? 1.0097389f : 0.5f;
+ 
+     if (this->unk_258 == 0) {
+         if (this->dyna.unk_150 != 0.0f) {
+             this->unk_258 = 0x8000;
+         }
+     } else {
+-        this->unk_258 -= 0x800;
++        this->unk_258 -= gSaveContext.fastPushSetting ? 0x1000 : 0x800;
+         Actor_PlaySfx(&this->dyna.actor, NA_SE_EV_ROCK_SLIDE - SFX_FLAG);
+ 
+         if (this->dyna.unk_150 < 0.0f) {
+@@ -702,8 +705,8 @@ void EnAm_Statue(EnAm* this, PlayState* play) {
+ 
+         if ((this->dyna.unk_150 == 0.0f) || (this->unk_258 == 0) ||
+             !(this->dyna.actor.bgCheckFlags & BGCHECKFLAG_GROUND) ||
+-            !func_800435D8(play, &this->dyna, 0x14, (Math_SinS(this->unk_258) * (this->dyna.unk_150 * 0.5f)) + 40.0f,
+-                           0xA) ||
++            !func_800435D8(play, &this->dyna, 0x14,
++                           (Math_SinS(this->unk_258) * (this->dyna.unk_150 * speedScale)) + 40.0f, 0xA) ||
+             ((this->hurtCollider.base.ocFlags1 & OC1_HIT) && (ABS(moveDir) <= 0x2000))) {
+ 
+             this->unk_258 = 0;
+@@ -713,7 +716,7 @@ void EnAm_Statue(EnAm* this, PlayState* play) {
+         }
+ 
+         this->dyna.actor.world.rot.y = this->dyna.unk_158;
+-        this->dyna.actor.speed = Math_SinS(this->unk_258) * (this->dyna.unk_150 * 0.5f);
++        this->dyna.actor.speed = Math_SinS(this->unk_258) * (this->dyna.unk_150 * speedScale);
+     }
+ 
+     if (this->dyna.actor.bgCheckFlags & BGCHECKFLAG_GROUND_TOUCH) {

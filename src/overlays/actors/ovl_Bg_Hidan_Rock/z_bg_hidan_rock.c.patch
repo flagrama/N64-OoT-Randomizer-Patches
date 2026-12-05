@@ -1,0 +1,32 @@
+diff --git a/src/overlays/actors/ovl_Bg_Hidan_Rock/z_bg_hidan_rock.c b/src/overlays/actors/ovl_Bg_Hidan_Rock/z_bg_hidan_rock.c
+index d999d192c..40b161df6 100644
+--- a/src/overlays/actors/ovl_Bg_Hidan_Rock/z_bg_hidan_rock.c
++++ b/src/overlays/actors/ovl_Bg_Hidan_Rock/z_bg_hidan_rock.c
+@@ -17,6 +17,7 @@
+ #include "z_lib.h"
+ #include "play_state.h"
+ #include "player.h"
++#include "save.h"
+ #include "skin_matrix.h"
+ 
+ #include "assets/objects/object_hidan_objects/object_hidan_objects.h"
+@@ -149,8 +150,8 @@ void func_8088B268(BgHidanRock* this, PlayState* play) {
+                 }
+             }
+ 
+-            this->dyna.actor.speed += 0.05f;
+-            this->dyna.actor.speed = CLAMP_MAX(this->dyna.actor.speed, 2.0f);
++            this->dyna.actor.speed += gSaveContext.fastPushSetting ? 0.5f : 0.05f;
++            this->dyna.actor.speed = CLAMP_MAX(this->dyna.actor.speed, gSaveContext.fastPushSetting ? 4.0f : 2.0f);
+ 
+             if (D_8088BFC0 > 0.0f) {
+                 temp_v1 = Math_StepToF(&D_8088BFC0, 20.0f, this->dyna.actor.speed);
+@@ -168,7 +169,7 @@ void func_8088B268(BgHidanRock* this, PlayState* play) {
+                 this->dyna.actor.home.pos.z = this->dyna.actor.world.pos.z;
+                 D_8088BFC0 = 0.0f;
+                 this->dyna.actor.speed = 0.0f;
+-                this->timer = 5;
++                this->timer = gSaveContext.fastPushSetting ? 1 : 5;
+             }
+ 
+             Actor_PlaySfx_Flagged(&this->dyna.actor, NA_SE_EV_ROCK_SLIDE - SFX_FLAG);

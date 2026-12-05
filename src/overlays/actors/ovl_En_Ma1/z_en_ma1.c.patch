@@ -1,0 +1,119 @@
+diff --git a/src/overlays/actors/ovl_En_Ma1/z_en_ma1.c b/src/overlays/actors/ovl_En_Ma1/z_en_ma1.c
+index 0785b39af..e310a18f3 100644
+--- a/src/overlays/actors/ovl_En_Ma1/z_en_ma1.c
++++ b/src/overlays/actors/ovl_En_Ma1/z_en_ma1.c
+@@ -14,6 +14,7 @@
+ #include "sys_matrix.h"
+ #include "z_lib.h"
+ #include "audio.h"
++#include "controller.h"
+ #include "face_reaction.h"
+ #include "ocarina.h"
+ #include "play_state.h"
+@@ -94,7 +95,7 @@ u16 EnMa1_GetTextId(PlayState* play, Actor* thisx) {
+     if (textId != 0) {
+         return textId;
+     }
+-    if (CHECK_QUEST_ITEM(QUEST_SONG_EPONA)) {
++    if (Randomizer_IsSongLocationCollected(ITEM_SONG_EPONA)) {
+         return 0x204A;
+     }
+     if (GET_EVENTCHKINF(EVENTCHKINF_CAN_LEARN_EPONAS_SONG)) {
+@@ -289,7 +290,8 @@ void EnMa1_Init(Actor* thisx, PlayState* play) {
+     this->actor.attentionRangeType = ATTENTION_RANGE_6;
+     this->interactInfo.talkState = NPC_TALK_STATE_IDLE;
+ 
+-    if (!GET_EVENTCHKINF(EVENTCHKINF_TALON_RETURNED_FROM_CASTLE) || CHECK_QUEST_ITEM(QUEST_SONG_EPONA)) {
++    if (!GET_EVENTCHKINF(EVENTCHKINF_TALON_RETURNED_FROM_CASTLE) ||
++        Randomizer_IsSongLocationCollected(ITEM_SONG_EPONA)) {
+         this->actionFunc = EnMa1_Idle;
+         EnMa1_ChangeAnim(this, MALON_ANIM_SING_NOMORPH);
+     } else {
+@@ -318,7 +320,8 @@ void EnMa1_Idle(EnMa1* this, PlayState* play) {
+ 
+     if ((play->sceneId == SCENE_HYRULE_CASTLE) && GET_EVENTCHKINF(EVENTCHKINF_TALON_RETURNED_FROM_CASTLE)) {
+         Actor_Kill(&this->actor);
+-    } else if (!GET_EVENTCHKINF(EVENTCHKINF_TALON_RETURNED_FROM_CASTLE) || CHECK_QUEST_ITEM(QUEST_SONG_EPONA)) {
++    } else if (!GET_EVENTCHKINF(EVENTCHKINF_TALON_RETURNED_FROM_CASTLE) ||
++               Randomizer_IsSongLocationCollected(ITEM_SONG_EPONA)) {
+         if (this->interactInfo.talkState == NPC_TALK_STATE_ACTION) {
+             this->actionFunc = EnMa1_GiveWeirdEgg;
+             play->msgCtx.stateTimer = 4;
+@@ -373,11 +376,49 @@ void EnMa1_IdleTeachSong(EnMa1* this, PlayState* play) {
+     }
+ }
+ 
++static void EnMa1_FinishTeachSong(EnMa1* this, PlayState* play) {
++    Message_CloseTextbox(play);
++    AudioOcarina_SetInstrument(OCARINA_INSTRUMENT_OFF);
++    Randomizer_GiveSongLocation(play, ITEM_SONG_EPONA);
++    play->nextEntranceIndex = ENTR_LON_LON_RANCH_1;
++    play->transitionType = TRANS_TYPE_CIRCLE(TCA_WAVE, TCC_WHITE, TCS_FAST);
++    play->transitionTrigger = TRANS_TRIGGER_START;
++    Cutscene_SetSkippable(play, false);
++    this->actionFunc = EnMa1_DoNothing;
++}
++
++static bool EnMa1_SkipTeachSong(EnMa1* this, PlayState* play) {
++    if (gSaveContext.save.randomizer.shuffleSongs != SHUFFLE_SONGS_NONE) {
++        return false;
++    }
++
++    if (Cutscene_PollInstantSkip(play)) {
++        EnMa1_FinishTeachSong(this, play);
++
++        return true;
++    }
++
++    return false;
++}
++
+ void EnMa1_StartTeachSong(EnMa1* this, PlayState* play) {
+     GET_PLAYER(play)->stateFlags2 |= PLAYER_STATE2_23;
+-    if (this->interactInfo.talkState == NPC_TALK_STATE_ACTION) {
++
++    if (EnMa1_SkipTeachSong(this, play)) {
++        return;
++    }
++
++    bool talkSkipped = Cutscene_PollInstantSkip(play);
++
++    if (talkSkipped || this->interactInfo.talkState == NPC_TALK_STATE_ACTION) {
++        if (!Randomizer_SongLocationHasSong(ITEM_SONG_EPONA)) {
++            EnMa1_FinishTeachSong(this, play);
++            return;
++        }
++
+         AudioOcarina_SetInstrument(OCARINA_INSTRUMENT_MALON);
+-        Message_StartOcarina(play, OCARINA_ACTION_TEACH_EPONA);
++        Message_StartOcarinaLearn(play, OCARINA_ACTION_TEACH_EPONA);
++        Cutscene_SetSkippable(play, gSaveContext.save.randomizer.shuffleSongs == SHUFFLE_SONGS_NONE);
+         this->actor.flags &= ~ACTOR_FLAG_TALK_OFFER_AUTO_ACCEPTED;
+         this->actionFunc = EnMa1_TeachSong;
+     }
+@@ -385,14 +426,24 @@ void EnMa1_StartTeachSong(EnMa1* this, PlayState* play) {
+ 
+ void EnMa1_TeachSong(EnMa1* this, PlayState* play) {
+     GET_PLAYER(play)->stateFlags2 |= PLAYER_STATE2_23;
++
++    if (EnMa1_SkipTeachSong(this, play)) {
++        return;
++    }
++
+     if (Message_GetState(&play->msgCtx) == TEXT_STATE_SONG_DEMO_DONE) {
+-        Message_StartOcarina(play, OCARINA_ACTION_PLAYBACK_EPONA);
++        Message_StartOcarinaLearn(play, OCARINA_ACTION_PLAYBACK_EPONA);
+         this->actionFunc = EnMa1_WaitForPlayback;
+     }
+ }
+ 
+ void EnMa1_WaitForPlayback(EnMa1* this, PlayState* play) {
+     GET_PLAYER(play)->stateFlags2 |= PLAYER_STATE2_23;
++
++    if (EnMa1_SkipTeachSong(this, play)) {
++        return;
++    }
++
+     if (play->msgCtx.ocarinaMode == OCARINA_MODE_03) {
+         play->nextEntranceIndex = ENTR_LON_LON_RANCH_0;
+         gSaveContext.nextCutsceneIndex = CS_INDEX_1;

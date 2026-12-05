@@ -1,0 +1,13 @@
+diff --git a/src/code/z_camera_data.inc.c b/src/code/z_camera_data.inc.c
+index 826911cf5..5a2832fa4 100644
+--- a/src/code/z_camera_data.inc.c
++++ b/src/code/z_camera_data.inc.c
+@@ -2683,7 +2683,7 @@ Vec3f D_8011D678[] = {
+ 
+ PlayState* D_8015BD7C;
+ 
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_CAMERA
+ DebugCam D_8015BD80;
+ #endif
+ 

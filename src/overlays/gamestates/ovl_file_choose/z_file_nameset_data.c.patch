@@ -1,11 +1,15 @@
 diff --git a/src/overlays/gamestates/ovl_file_choose/z_file_nameset_data.c b/src/overlays/gamestates/ovl_file_choose/z_file_nameset_data.c
-index b51fd2ece..1169d99f3 100644
+index b51fd2ece..0f128f9e8 100644
 --- a/src/overlays/gamestates/ovl_file_choose/z_file_nameset_data.c
 +++ b/src/overlays/gamestates/ovl_file_choose/z_file_nameset_data.c
-@@ -81,3 +81,15 @@ s16 gCharPageEng[] = {
+@@ -81,3 +81,19 @@ s16 gCharPageEng[] = {
  #include "assets/overlays/ovl_file_choose/gCharPageEng.inc.c"
  };
  #endif
++
++Vtx gOptionsMenuArrowsVtx[] = {
++#include "assets/overlays/ovl_file_choose/gOptionsMenuArrowsVtx.inc.c"
++};
 +
 +Vtx gRandoMenuHeadersVtx[] = {
 +#include "assets//overlays/ovl_file_choose/gRandoMenuHeadersVtx.inc.c"

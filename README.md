@@ -23,13 +23,17 @@ You don't even need the RAM expansion.
 This project will not run properly on the Wii Virtual Console emulator at present.
 It will also not work properly on graphics plugins other than Angrylion or ParaLLEl-RDP.
 Other emulator inaccuracies may also impact your experience.
-The only supported emulator is [Ares](https://ares-emu.net/).
+The only supported emulator is [ares](https://ares-emu.net/).
 
 ## Contributing
 
 Contributions are limited.
 There are various factors at work causing this.
 If you wish to try and contribute still, start a [Discussion thread](https://github.com/flagrama/N64-OoT-Randomizer-Patches/discussions).
+
+## Thanks
+- The original Ocarina of Time decompilation team
+- The Python-based Ocarina of Time Randomizer
 
 ## Building
 
@@ -41,7 +45,7 @@ Building has only been tested on native Linux. WSL and Docker should work just a
 Follow the installation instructions on [the decompilation readme](https://github.com/zeldaret/oot?tab=readme-ov-file#the-legend-of-zelda-ocarina-of-time) with the additional step after cloning the repository and changing into the new directory checkout the commit the patch file was made against using git again.
 
 ```bash
-git checkout 14759abf9abb4295de142cdc1452998630ea70fb
+git checkout eddfd84e2daaa1b2b0499929ce5e92072e060885
 ```
 
 Continue to follow the README there until you build a working ROM to ensure the build environment is working.

@@ -1,65 +1,187 @@
 diff --git a/src/code/z_parameter.c b/src/code/z_parameter.c
-index 1641b2e68..dc0010331 100644
+index 1641b2e68..6ef4a1853 100644
 --- a/src/code/z_parameter.c
 +++ b/src/code/z_parameter.c
-@@ -1494,7 +1494,11 @@ u8 Item_Give(PlayState* play, u8 item) {
+@@ -665,6 +665,16 @@ void Interface_UpdateHudAlphas(PlayState* play, s16 dimmingAlpha) {
+     }
+ }
+ 
++// buttonStatus[0] doubles as the item a temporary B item replaced, where BTN_ENABLED would read back as a Deku Stick.
++// An empty B button is kept there as BTN_ENABLED, since ITEM_NONE would read as BTN_DISABLED.
++static u8 Interface_GetReplacedBItem(void) {
++    if (gSaveContext.save.randomizer.generated && (gSaveContext.buttonStatus[0] == BTN_ENABLED)) {
++        return ITEM_NONE;
++    }
++
++    return gSaveContext.buttonStatus[0];
++}
++
+ void func_80083108(PlayState* play) {
+     InterfaceContext* interfaceCtx = &play->interfaceCtx;
+     Player* player = GET_PLAYER(play);
+@@ -678,7 +688,12 @@ void func_80083108(PlayState* play) {
+ 
+         if ((player->stateFlags1 & PLAYER_STATE1_23) || (play->shootingGalleryStatus > 1) ||
+             ((play->sceneId == SCENE_BOMBCHU_BOWLING_ALLEY) && Flags_GetSwitch(play, 0x38))) {
+-            if (gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE) {
++            // B is also empty while the sword it held is kept in buttonStatus[0], which the flag tells apart
++            bool fillEmptyB = gSaveContext.save.randomizer.generated &&
++                              (gSaveContext.save.info.equips.buttonItems[0] == ITEM_NONE) &&
++                              (gSaveContext.save.info.infTable[INFTABLE_INDEX_1DX] != 0);
++
++            if ((gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE) || fillEmptyB) {
+                 gSaveContext.forceRisingButtonAlphas = true;
+ 
+                 if (gSaveContext.buttonStatus[0] == BTN_DISABLED) {
+@@ -689,8 +704,9 @@ void func_80083108(PlayState* play) {
+                 if ((gSaveContext.save.info.equips.buttonItems[0] != ITEM_SLINGSHOT) &&
+                     (gSaveContext.save.info.equips.buttonItems[0] != ITEM_BOW) &&
+                     (gSaveContext.save.info.equips.buttonItems[0] != ITEM_BOMBCHU) &&
+-                    (gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE)) {
+-                    gSaveContext.buttonStatus[0] = gSaveContext.save.info.equips.buttonItems[0];
++                    ((gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE) || fillEmptyB)) {
++                    gSaveContext.buttonStatus[0] =
++                        fillEmptyB ? BTN_ENABLED : gSaveContext.save.info.equips.buttonItems[0];
+ 
+                     if ((play->sceneId == SCENE_BOMBCHU_BOWLING_ALLEY) && Flags_GetSwitch(play, 0x38)) {
+                         gSaveContext.save.info.equips.buttonItems[0] = ITEM_BOMBCHU;
+@@ -880,7 +896,7 @@ void func_80083108(PlayState* play) {
+                         (gSaveContext.save.info.equips.buttonItems[0] == ITEM_NONE)) {
+                         if ((gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE) ||
+                             (gSaveContext.save.info.infTable[INFTABLE_INDEX_1DX] == 0)) {
+-                            gSaveContext.save.info.equips.buttonItems[0] = gSaveContext.buttonStatus[0];
++                            gSaveContext.save.info.equips.buttonItems[0] = Interface_GetReplacedBItem();
+                             sp28 = true;
+ 
+                             if (gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE) {
+@@ -904,7 +920,7 @@ void func_80083108(PlayState* play) {
+                         (gSaveContext.save.info.equips.buttonItems[0] == ITEM_NONE)) {
+                         if ((gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE) ||
+                             (gSaveContext.save.info.infTable[INFTABLE_INDEX_1DX] == 0)) {
+-                            gSaveContext.save.info.equips.buttonItems[0] = gSaveContext.buttonStatus[0];
++                            gSaveContext.save.info.equips.buttonItems[0] = Interface_GetReplacedBItem();
+                             sp28 = true;
+ 
+                             if (gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE) {
+@@ -1216,6 +1232,9 @@ void Inventory_SwapAgeEquipment(void) {
+             if (i != 0) {
+                 gSaveContext.save.info.playerData.childEquips.buttonItems[i] =
+                     gSaveContext.save.info.equips.buttonItems[i];
++            } else if (gSaveContext.save.randomizer.generated &&
++                       !CHECK_OWNED_EQUIP(EQUIP_TYPE_SWORD, EQUIP_INV_SWORD_KOKIRI)) {
++                gSaveContext.save.info.playerData.childEquips.buttonItems[i] = ITEM_NONE;
+             } else {
+                 gSaveContext.save.info.playerData.childEquips.buttonItems[i] = ITEM_SWORD_KOKIRI;
+             }
+@@ -1281,7 +1300,8 @@ void Inventory_SwapAgeEquipment(void) {
+ 
+         gSaveContext.save.info.playerData.adultEquips.equipment = gSaveContext.save.info.equips.equipment;
+ 
+-        if (gSaveContext.save.info.playerData.childEquips.buttonItems[0] != ITEM_NONE) {
++        if (gSaveContext.save.randomizer.generated ||
++            (gSaveContext.save.info.playerData.childEquips.buttonItems[0] != ITEM_NONE)) {
+             for (i = 0; i < 4; i++) {
+                 gSaveContext.save.info.equips.buttonItems[i] =
+                     gSaveContext.save.info.playerData.childEquips.buttonItems[i];
+@@ -1303,10 +1323,18 @@ void Inventory_SwapAgeEquipment(void) {
+ 
+             gSaveContext.save.info.equips.equipment = gSaveContext.save.info.playerData.childEquips.equipment;
+             gSaveContext.save.info.equips.equipment &= (u16) ~(0xF << (EQUIP_TYPE_SWORD * 4));
+-            gSaveContext.save.info.equips.equipment |= EQUIP_VALUE_SWORD_KOKIRI << (EQUIP_TYPE_SWORD * 4);
++
++            if (!gSaveContext.save.randomizer.generated ||
++                (gSaveContext.save.info.equips.buttonItems[0] == ITEM_SWORD_KOKIRI)) {
++                gSaveContext.save.info.equips.equipment |= EQUIP_VALUE_SWORD_KOKIRI << (EQUIP_TYPE_SWORD * 4);
++            }
+         }
+     }
+ 
++    if (gSaveContext.save.randomizer.generated) {
++        gSaveContext.save.info.infTable[INFTABLE_INDEX_1DX] = gSaveContext.save.info.equips.buttonItems[0] == ITEM_NONE;
++    }
++
+     shieldEquipValue = gSaveContext.save.info.equips.equipment & gEquipMasks[EQUIP_TYPE_SHIELD];
+     if (shieldEquipValue) {
+         shieldEquipValue >>= gEquipShifts[EQUIP_TYPE_SHIELD];
+@@ -1370,8 +1398,12 @@ void func_80084BF4(PlayState* play, u16 flag) {
+                 (gSaveContext.save.info.equips.buttonItems[0] == ITEM_BOW) ||
+                 (gSaveContext.save.info.equips.buttonItems[0] == ITEM_BOMBCHU) ||
+                 (gSaveContext.save.info.equips.buttonItems[0] == ITEM_FISHING_POLE)) {
+-                gSaveContext.save.info.equips.buttonItems[0] = gSaveContext.buttonStatus[0];
+-                Interface_LoadItemIcon1(play, 0);
++                gSaveContext.save.info.equips.buttonItems[0] = Interface_GetReplacedBItem();
++
++                if (!gSaveContext.save.randomizer.generated ||
++                    (gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE)) {
++                    Interface_LoadItemIcon1(play, 0);
++                }
+             }
+         } else if (gSaveContext.save.info.equips.buttonItems[0] == ITEM_NONE) {
+             if ((gSaveContext.save.info.equips.buttonItems[0] != ITEM_NONE) ||
+@@ -1494,7 +1526,13 @@ u8 Item_Give(PlayState* play, u8 item) {
          gSaveContext.save.info.inventory.equipment |= OWNED_EQUIP_FLAG(EQUIP_TYPE_BOOTS, item - ITEM_BOOTS_KOKIRI);
          return ITEM_NONE;
      } else if ((item == ITEM_DUNGEON_BOSS_KEY) || (item == ITEM_DUNGEON_COMPASS) || (item == ITEM_DUNGEON_MAP)) {
 -        gSaveContext.save.info.inventory.dungeonItems[gSaveContext.mapIndex] |= gBitFlags[item - ITEM_DUNGEON_BOSS_KEY];
 +        if (gSaveContext.mapIndex == SCENE_INSIDE_GANONS_CASTLE) {
-+            gSaveContext.save.info.inventory.dungeonItems[SCENE_GANONS_TOWER] |= gBitFlags[item - ITEM_DUNGEON_BOSS_KEY];
++            gSaveContext.save.info.inventory.dungeonItems[SCENE_GANONS_TOWER] |=
++                gBitFlags[item - ITEM_DUNGEON_BOSS_KEY];
 +        } else {
-+            gSaveContext.save.info.inventory.dungeonItems[gSaveContext.mapIndex] |= gBitFlags[item - ITEM_DUNGEON_BOSS_KEY];
++            gSaveContext.save.info.inventory.dungeonItems[gSaveContext.mapIndex] |=
++                gBitFlags[item - ITEM_DUNGEON_BOSS_KEY];
 +        }
          return ITEM_NONE;
      } else if (item == ITEM_SMALL_KEY) {
          if (gSaveContext.save.info.inventory.dungeonKeys[gSaveContext.mapIndex] < 0) {
-@@ -1517,7 +1521,9 @@ u8 Item_Give(PlayState* play, u8 item) {
+@@ -1517,15 +1555,23 @@ u8 Item_Give(PlayState* play, u8 item) {
              }
          }
      } else if (item == ITEM_QUIVER_40) {
 -        Inventory_ChangeUpgrade(UPG_QUIVER, 2);
-+        if (CUR_UPG_VALUE(UPG_QUIVER) < 2 || !gSaveContext.save.randomizer.shuffleChests) {
++        if (CUR_UPG_VALUE(UPG_QUIVER) < 2 || !gSaveContext.save.randomizer.generated) {
 +            Inventory_ChangeUpgrade(UPG_QUIVER, 2);
 +        }
          AMMO(ITEM_BOW) = CAPACITY(UPG_QUIVER, 2);
          return ITEM_NONE;
      } else if (item == ITEM_QUIVER_50) {
-@@ -1525,7 +1531,9 @@ u8 Item_Give(PlayState* play, u8 item) {
+         Inventory_ChangeUpgrade(UPG_QUIVER, 3);
          AMMO(ITEM_BOW) = CAPACITY(UPG_QUIVER, 3);
          return ITEM_NONE;
++    } else if (gSaveContext.save.randomizer.generated && item == ITEM_BULLET_BAG_30) {
++        Inventory_ChangeUpgrade(UPG_BULLET_BAG, 1);
++        AMMO(ITEM_SLINGSHOT) = CAPACITY(UPG_BULLET_BAG, 1);
++        return ITEM_NONE;
      } else if (item == ITEM_BULLET_BAG_40) {
 -        Inventory_ChangeUpgrade(UPG_BULLET_BAG, 2);
-+        if (CUR_UPG_VALUE(UPG_BULLET_BAG) < 2 || !gSaveContext.save.randomizer.shuffleChests) {
++        if (CUR_UPG_VALUE(UPG_BULLET_BAG) < 2 || !gSaveContext.save.randomizer.generated) {
 +            Inventory_ChangeUpgrade(UPG_BULLET_BAG, 2);
 +        }
          AMMO(ITEM_SLINGSHOT) = CAPACITY(UPG_BULLET_BAG, 2);
          return ITEM_NONE;
      } else if (item == ITEM_BULLET_BAG_50) {
-@@ -1545,7 +1553,9 @@ u8 Item_Give(PlayState* play, u8 item) {
+@@ -1545,7 +1591,9 @@ u8 Item_Give(PlayState* play, u8 item) {
              }
          }
      } else if (item == ITEM_BOMB_BAG_30) {
 -        Inventory_ChangeUpgrade(UPG_BOMB_BAG, 2);
-+        if (CUR_UPG_VALUE(UPG_BOMB_BAG) < 2 || !gSaveContext.save.randomizer.shuffleChests) {
++        if (CUR_UPG_VALUE(UPG_BOMB_BAG) < 2 || !gSaveContext.save.randomizer.generated) {
 +            Inventory_ChangeUpgrade(UPG_BOMB_BAG, 2);
 +        }
          AMMO(ITEM_BOMB) = CAPACITY(UPG_BOMB_BAG, 2);
          return ITEM_NONE;
      } else if (item == ITEM_BOMB_BAG_40) {
-@@ -1553,22 +1563,30 @@ u8 Item_Give(PlayState* play, u8 item) {
+@@ -1553,22 +1601,30 @@ u8 Item_Give(PlayState* play, u8 item) {
          AMMO(ITEM_BOMB) = CAPACITY(UPG_BOMB_BAG, 3);
          return ITEM_NONE;
      } else if (item == ITEM_STRENGTH_GORONS_BRACELET) {
 -        Inventory_ChangeUpgrade(UPG_STRENGTH, 1);
-+        if (CUR_UPG_VALUE(UPG_STRENGTH) < 1 || !gSaveContext.save.randomizer.shuffleChests) {
++        if (CUR_UPG_VALUE(UPG_STRENGTH) < 1 || !gSaveContext.save.randomizer.generated) {
 +            Inventory_ChangeUpgrade(UPG_STRENGTH, 1);
 +        }
          return ITEM_NONE;
      } else if (item == ITEM_STRENGTH_SILVER_GAUNTLETS) {
 -        Inventory_ChangeUpgrade(UPG_STRENGTH, 2);
-+        if (CUR_UPG_VALUE(UPG_STRENGTH) < 2 || !gSaveContext.save.randomizer.shuffleChests) {
++        if (CUR_UPG_VALUE(UPG_STRENGTH) < 2 || !gSaveContext.save.randomizer.generated) {
 +            Inventory_ChangeUpgrade(UPG_STRENGTH, 2);
 +        }
          return ITEM_NONE;
@@ -68,7 +190,7 @@ index 1641b2e68..dc0010331 100644
          return ITEM_NONE;
      } else if (item == ITEM_SCALE_SILVER) {
 -        Inventory_ChangeUpgrade(UPG_SCALE, 1);
-+        if (CUR_UPG_VALUE(UPG_SCALE) < 1 || !gSaveContext.save.randomizer.shuffleChests) {
++        if (CUR_UPG_VALUE(UPG_SCALE) < 1 || !gSaveContext.save.randomizer.generated) {
 +            Inventory_ChangeUpgrade(UPG_SCALE, 1);
 +        }
          return ITEM_NONE;
@@ -77,30 +199,33 @@ index 1641b2e68..dc0010331 100644
          return ITEM_NONE;
      } else if (item == ITEM_ADULTS_WALLET) {
 -        Inventory_ChangeUpgrade(UPG_WALLET, 1);
-+        if (CUR_UPG_VALUE(UPG_WALLET) < 1 || !gSaveContext.save.randomizer.shuffleChests) {
++        if (CUR_UPG_VALUE(UPG_WALLET) < 1 || !gSaveContext.save.randomizer.generated) {
 +            Inventory_ChangeUpgrade(UPG_WALLET, 1);
 +        }
          return ITEM_NONE;
      } else if (item == ITEM_GIANTS_WALLET) {
          Inventory_ChangeUpgrade(UPG_WALLET, 2);
-@@ -1601,6 +1619,11 @@ u8 Item_Give(PlayState* play, u8 item) {
+@@ -1601,6 +1657,11 @@ u8 Item_Give(PlayState* play, u8 item) {
          Inventory_ChangeUpgrade(UPG_DEKU_NUTS, 3);
          AMMO(ITEM_DEKU_NUT) = CAPACITY(UPG_DEKU_NUTS, 3);
          return ITEM_NONE;
-+    } else if (gSaveContext.save.randomizer.shuffleChests && item == ITEM_HOOKSHOT) {
-+        if (INV_CONTENT(ITEM_LONGSHOT) != ITEM_LONGSHOT || !gSaveContext.save.randomizer.shuffleChests) {
++    } else if (gSaveContext.save.randomizer.generated && item == ITEM_HOOKSHOT) {
++        if (INV_CONTENT(ITEM_LONGSHOT) != ITEM_LONGSHOT) {
 +            INV_CONTENT(ITEM_HOOKSHOT) = ITEM_HOOKSHOT;
 +        }
 +        return ITEM_NONE;
      } else if (item == ITEM_LONGSHOT) {
          INV_CONTENT(item) = item;
          for (i = 1; i < 4; i++) {
-@@ -1698,9 +1721,11 @@ u8 Item_Give(PlayState* play, u8 item) {
+@@ -1698,9 +1759,14 @@ u8 Item_Give(PlayState* play, u8 item) {
  
          return ITEM_BOW;
      } else if (item == ITEM_SLINGSHOT) {
 -        Inventory_ChangeUpgrade(UPG_BULLET_BAG, 1);
-+        if (CUR_UPG_VALUE(UPG_BULLET_BAG) == 0 || !gSaveContext.save.randomizer.shuffleChests) {
++        if (gSaveContext.save.randomizer.generated) {
++            // Slingshot can be a ammo upgrade in randomizer
++            Inventory_ChangeUpgrade(UPG_BULLET_BAG, CUR_UPG_VALUE(UPG_BULLET_BAG) + 1);
++        } else {
 +            Inventory_ChangeUpgrade(UPG_BULLET_BAG, 1);
 +        }
          INV_CONTENT(ITEM_SLINGSHOT) = ITEM_SLINGSHOT;
@@ -109,27 +234,46 @@ index 1641b2e68..dc0010331 100644
          return ITEM_NONE;
      } else if (item == ITEM_DEKU_SEEDS) {
          AMMO(ITEM_SLINGSHOT) += 5;
-@@ -1729,7 +1754,9 @@ u8 Item_Give(PlayState* play, u8 item) {
+@@ -1729,7 +1795,9 @@ u8 Item_Give(PlayState* play, u8 item) {
  
          return ITEM_DEKU_SEEDS;
      } else if (item == ITEM_OCARINA_FAIRY) {
 -        INV_CONTENT(ITEM_OCARINA_FAIRY) = ITEM_OCARINA_FAIRY;
-+        if (INV_CONTENT(ITEM_OCARINA_OF_TIME) != ITEM_OCARINA_OF_TIME || !gSaveContext.save.randomizer.shuffleChests) {
++        if (INV_CONTENT(ITEM_OCARINA_OF_TIME) != ITEM_OCARINA_OF_TIME || !gSaveContext.save.randomizer.generated) {
 +            INV_CONTENT(ITEM_OCARINA_FAIRY) = ITEM_OCARINA_FAIRY;
 +        }
          return ITEM_NONE;
      } else if (item == ITEM_OCARINA_OF_TIME) {
          INV_CONTENT(ITEM_OCARINA_OF_TIME) = ITEM_OCARINA_OF_TIME;
-@@ -1856,7 +1883,7 @@ u8 Item_Give(PlayState* play, u8 item) {
+@@ -1856,7 +1924,7 @@ u8 Item_Give(PlayState* play, u8 item) {
              }
          }
      } else if ((item >= ITEM_WEIRD_EGG) && (item <= ITEM_CLAIM_CHECK)) {
 -        if (item == ITEM_POACHERS_SAW) {
-+        if (item == ITEM_POACHERS_SAW && !gSaveContext.save.randomizer.shuffleChests) {
++        if (item == ITEM_POACHERS_SAW && !gSaveContext.save.randomizer.generated) {
              //! @bug Setting this shared flag makes getting the Deku Nut upgrade impossible
              SET_ITEMGETINF(ITEMGETINF_FOREST_STAGE_NUT_UPGRADE);
          }
-@@ -3058,6 +3085,27 @@ void Interface_DrawAmmoCount(PlayState* play, s16 button, s16 alpha) {
+@@ -1903,7 +1971,7 @@ u8 Item_CheckObtainability(u8 item) {
+     PRINTF("item_get_non_setting=%d  pt=%d  z=%x\n", item, slot, gSaveContext.save.info.inventory.items[slot]);
+     PRINTF_RST();
+ 
+-    if ((item >= ITEM_MEDALLION_FOREST) && (item <= ITEM_MEDALLION_LIGHT)) {
++    if ((item >= ITEM_SONG_MINUET) && (item <= ITEM_MEDALLION_LIGHT)) {
+         return ITEM_NONE;
+     } else if ((item >= ITEM_KOKIRI_EMERALD) && (item <= ITEM_SKULL_TOKEN)) {
+         return ITEM_NONE;
+@@ -1949,7 +2017,8 @@ u8 Item_CheckObtainability(u8 item) {
+         }
+     } else if ((item == ITEM_QUIVER_40) || (item == ITEM_QUIVER_50)) {
+         return ITEM_NONE;
+-    } else if ((item == ITEM_BULLET_BAG_40) || (item == ITEM_BULLET_BAG_50)) {
++    } else if ((gSaveContext.save.randomizer.generated && item == ITEM_BULLET_BAG_30) || (item == ITEM_BULLET_BAG_40) ||
++               (item == ITEM_BULLET_BAG_50)) {
+         return ITEM_NONE;
+     } else if ((item == ITEM_BOMB_BAG_20) || (item == ITEM_BOMB)) {
+         if (CUR_UPG_VALUE(UPG_BOMB_BAG) == 0) {
+@@ -3058,6 +3127,27 @@ void Interface_DrawAmmoCount(PlayState* play, s16 button, s16 alpha) {
      CLOSE_DISPS(play->state.gfxCtx, "../z_parameter.c", 3158);
  }
  
@@ -157,11 +301,11 @@ index 1641b2e68..dc0010331 100644
  void Interface_DrawActionButton(PlayState* play) {
      InterfaceContext* interfaceCtx = &play->interfaceCtx;
  
-@@ -3416,6 +3464,30 @@ void Interface_Draw(PlayState* play) {
+@@ -3416,6 +3506,30 @@ void Interface_Draw(PlayState* play) {
              Interface_DrawAmmoCount(play, 3, interfaceCtx->cRightAlpha);
          }
  
-+        if (play->csCtx.state > CS_STATE_IDLE && play->csCtx.skippable) {
++        if (play->csCtx.skippable && !play->csCtx.skipping) {
 +            Gfx_SetupDL_42Overlay(play->state.gfxCtx);
 +            func_8008A8B8(play, 200, 200 + 35, 143, 143 + 35);
 +            gSPClearGeometryMode(OVERLAY_DISP++, G_CULL_BOTH);
@@ -188,7 +332,7 @@ index 1641b2e68..dc0010331 100644
          // A Button
          Gfx_SetupDL_42Overlay(play->state.gfxCtx);
          func_8008A8B8(play, R_A_BTN_Y, R_A_BTN_Y + 45, R_A_BTN_X, R_A_BTN_X + 45);
-@@ -3438,6 +3510,10 @@ void Interface_Draw(PlayState* play) {
+@@ -3438,6 +3552,10 @@ void Interface_Draw(PlayState* play) {
          gSPVertex(OVERLAY_DISP++, &interfaceCtx->actionVtx[4], 4, 0);
  
          if ((interfaceCtx->unk_1EC < 2) || (interfaceCtx->unk_1EC == 3)) {

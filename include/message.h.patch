@@ -1,0 +1,53 @@
+diff --git a/include/message.h b/include/message.h
+index 3948f2dd0..6525d6a63 100644
+--- a/include/message.h
++++ b/include/message.h
+@@ -1,6 +1,7 @@
+ #ifndef MESSAGE_H
+ #define MESSAGE_H
+ 
++#include "color.h"
+ #include "view.h"
+ #include "versions.h"
+ #include "font.h"
+@@ -190,6 +191,24 @@ typedef struct MessageContext {
+     /* 0xE410 */ u8 lastOcarinaButtonIndex;
+ } MessageContext; // size = 0xE418
+ 
++typedef struct MessageGlyph
++{
++    s16 x;
++    s16 y;
++    Color_RGBA8 color;
++    u8 glyphIndex;
++} MessageGlyph;
++
++typedef struct MessageTextBatch
++{
++    MessageGlyph* glyphs;
++    u16 capacity;
++    u16 count;
++    f32 scale;
++    s16 shadowOffset;
++    u8 seen[FONT_CHARSET_COUNT / 8];
++} MessageTextBatch;
++
+ void Message_UpdateOcarinaMemoryGame(struct PlayState* play);
+ u8 Message_ShouldAdvance(struct PlayState* play);
+ void Message_CloseTextbox(struct PlayState*);
+@@ -197,11 +216,15 @@ void Message_StartTextbox(struct PlayState* play, u16 textId, struct Actor* acto
+ void Message_ContinueTextbox(struct PlayState* play, u16 textId);
+ void Message_StartOcarina(struct PlayState* play, u16 ocarinaActionId);
+ void Message_StartOcarinaSunsSongDisabled(struct PlayState* play, u16 ocarinaActionId);
++void Message_StartOcarinaLearn(struct PlayState* play, u16 ocarinaActionId);
+ u8 Message_GetState(MessageContext* msgCtx);
+ void Message_Draw(struct PlayState* play);
+ void Message_Update(struct PlayState* play);
+ void Message_SetTables(void);
+ void Message_Init(struct PlayState* play);
++void Message_QueueGlyph(MessageTextBatch* batch, u8 glyphIndex, s16 x, s16 y, Color_RGBA8 color);
++s16 Message_WalkText(MessageTextBatch* batch, const char* text, s16 x, s16 y, s16 maxWidth, Color_RGBA8 color, bool emit);
++void Message_FlushTextBatch(Gfx** gfxP, Font* font, MessageTextBatch* batch);
+ 
+ extern s16 gOcarinaSongItemMap[];
+ 

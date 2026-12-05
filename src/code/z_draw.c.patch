@@ -1,0 +1,13 @@
+diff --git a/src/code/z_draw.c b/src/code/z_draw.c
+index 926b43005..bf8f50f1f 100644
+--- a/src/code/z_draw.c
++++ b/src/code/z_draw.c
+@@ -122,6 +122,8 @@ DrawItemTableEntry sDrawItemTable[] = {
+     { GetItem_DrawOpa0Xlu1, { gGiBottleStopperDL, gGiBottleDL } },
+     // GID_SMALL_KEY
+     { GetItem_DrawOpa0, { gGiSmallKeyDL } },
++    // GID_SONG_NORMAL
++    { GetItem_DrawXlu01, { gGiNormalSongColorDL, gGiSongNoteDL } },
+     // GID_SONG_MINUET
+     { GetItem_DrawXlu01, { gGiMinuetColorDL, gGiSongNoteDL } },
+     // GID_SONG_BOLERO

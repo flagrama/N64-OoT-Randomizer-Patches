@@ -1,12 +1,21 @@
 diff --git a/include/interface.h b/include/interface.h
-index 5b300068b..e2e6bc978 100644
+index 5b300068b..32204f7cb 100644
 --- a/include/interface.h
 +++ b/include/interface.h
-@@ -65,6 +65,7 @@ typedef enum DoAction {
+@@ -65,6 +65,8 @@ typedef enum DoAction {
      /* 0x1A */ DO_ACTION_6,
      /* 0x1B */ DO_ACTION_7,
      /* 0x1C */ DO_ACTION_8,
 +    DO_ACTION_SKIP,
++    DO_ACTION_SPOIL,
      /* 0x1D */ DO_ACTION_MAX
  } DoAction;
  
+@@ -257,6 +259,7 @@ s32 Inventory_HasEmptyBottle(void);
+ s32 Inventory_HasSpecificBottle(u8 bottleItem);
+ void Inventory_UpdateBottleItem(struct PlayState* play, u8 item, u8 button);
+ s32 Inventory_ConsumeFairy(struct PlayState* play);
++void Interface_LoadActionLabel(InterfaceContext* interfaceCtx, u16 action, s16 loadOffset);
+ void Interface_SetDoAction(struct PlayState* play, u16 action);
+ void Interface_SetNaviCall(struct PlayState* play, u16 naviCallState);
+ void Interface_LoadActionLabelB(struct PlayState* play, u16 action);

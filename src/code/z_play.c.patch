@@ -1,0 +1,41 @@
+diff --git a/src/code/z_play.c b/src/code/z_play.c
+index 91a4c9bf9..c6bae119f 100644
+--- a/src/code/z_play.c
++++ b/src/code/z_play.c
+@@ -462,7 +462,6 @@ void Play_Init(GameState* thisx) {
+     Cutscene_HandleEntranceTriggers(this);
+ #endif
+ 
+-    KaleidoScopeCall_Init(this);
+     Interface_Init(this);
+ 
+     if (gSaveContext.nextDayTime != NEXT_TIME_NONE) {
+@@ -532,6 +531,8 @@ void Play_Init(GameState* thisx) {
+     Fault_AddClient(&D_801614B8, ZeldaArena_Display, NULL, NULL);
+ #endif
+ 
++    KaleidoScopeCall_Init(this);
++
+     Actor_InitContext(this, &this->actorCtx, this->playerEntry);
+ 
+     // Busyloop until the room loads
+@@ -566,7 +567,7 @@ void Play_Init(GameState* thisx) {
+     AnimTaskQueue_Update(this, &this->animTaskQueue);
+     gSaveContext.respawnFlag = 0;
+ 
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_CUTSCENE_SCRIPT
+     if (R_USE_DEBUG_CUTSCENE) {
+         static u64 sDebugCutsceneScriptBuf[0xA00];
+ 
+@@ -1255,6 +1256,10 @@ void Play_Draw(PlayState* this) {
+                 VisMono_Draw(&sPlayVisMono, &gfxP);
+             }
+ 
++            // Transition effect when skipping cutscenes
++            TransitionFade skipFade = { .color.rgba = this->csCtx.skipFadeAlpha };
++            TransitionFade_Draw(&skipFade, &gfxP);
++
+             gSPEndDisplayList(gfxP++);
+             Gfx_Close(sp1CC, gfxP);
+             POLY_OPA_DISP = gfxP;

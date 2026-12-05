@@ -1,0 +1,13 @@
+diff --git a/src/code/z_construct.c b/src/code/z_construct.c
+index 786861db4..23b064550 100644
+--- a/src/code/z_construct.c
++++ b/src/code/z_construct.c
+@@ -236,7 +236,7 @@ void Message_Init(PlayState* play) {
+     PRINTF(T("吹き出しgame_alloc=%x\n", "Textbox game_alloc=%x\n"), TEXTBOX_SEGMENT_SIZE);
+     ASSERT(msgCtx->textboxSegment != NULL, "message->fukidashiSegment != NULL", "../z_construct.c", 352);
+ 
+-    Font_LoadOrderedFont(font);
++    Font_LoadCharset(font);
+ 
+     YREG(31) = 0;
+ }

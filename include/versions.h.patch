@@ -1,5 +1,5 @@
 diff --git a/include/versions.h b/include/versions.h
-index 9c9a80187..c73411cd1 100644
+index 9c9a80187..aced207b1 100644
 --- a/include/versions.h
 +++ b/include/versions.h
 @@ -1,6 +1,8 @@
@@ -11,7 +11,17 @@ index 9c9a80187..c73411cd1 100644
  // OOT versions in build order
  #define NTSC_1_0         1
  #define NTSC_1_1         2
-@@ -43,7 +45,7 @@
+@@ -35,6 +37,9 @@
+ #define OOT_PAL_N64 0
+ #endif
+ 
++// Randomizer
++#define OOT_RANDOMIZER 1
++
+ // Master Quest
+ #if OOT_VERSION == GC_JP_MQ || OOT_VERSION == GC_US_MQ || OOT_VERSION == GC_EU_MQ || OOT_VERSION == GC_EU_MQ_DBG
+ #define OOT_MQ 1
+@@ -43,7 +48,7 @@
  #endif
  
  // Macro for constants that change in 50 Hz N64 PAL versions.

@@ -1,5 +1,5 @@
 diff --git a/src/code/graph.c b/src/code/graph.c
-index 439220b11..cb723b981 100644
+index 439220b11..f36c93176 100644
 --- a/src/code/graph.c
 +++ b/src/code/graph.c
 @@ -11,6 +11,7 @@
@@ -10,3 +10,77 @@ index 439220b11..cb723b981 100644
  #include "prenmi_buff.h"
  #include "prenmi_state.h"
  #include "printf.h"
+@@ -51,6 +52,7 @@ OSTime sGraphPrevTaskTimeStart;
+ #if DEBUG_FEATURES
+ FaultClient sGraphFaultClient;
+ 
++#if DEBUG_FEATURES_UCODE_DISAS
+ UCodeInfo D_8012D230[3] = {
+ #ifndef F3DEX_GBI_PL
+     { UCODE_TYPE_F3DZEX, gspF3DZEX2_NoN_fifoTextStart },
+@@ -70,6 +72,7 @@ UCodeInfo D_8012D248[3] = {
+     { UCODE_TYPE_UNK, NULL },
+     { UCODE_TYPE_S2DEX, gspS2DEX2d_fifoTextStart },
+ };
++#endif
+ 
+ void Graph_FaultClient(void) {
+     void* nextFb = osViGetNextFramebuffer();
+@@ -80,6 +83,7 @@ void Graph_FaultClient(void) {
+     osViSwapBuffer(nextFb);
+ }
+ 
++#if DEBUG_FEATURES_UCODE_DISAS
+ // TODO: merge Gfx and GfxMod to make this function's arguments consistent
+ void UCodeDisas_Disassemble(UCodeDisas*, Gfx*);
+ 
+@@ -143,6 +147,7 @@ void Graph_UCodeFaultClient(Gfx* workBuf) {
+     UCodeDisas_Destroy(&disassembler);
+ }
+ #endif
++#endif
+ 
+ void Graph_InitTHGA(GraphicsContext* gfxCtx) {
+     GfxPool* pool = &gGfxPools[gfxCtx->gfxPoolIdx & 1];
+@@ -217,7 +222,7 @@ void Graph_Destroy(UNUSED GraphicsContext* gfxCtx) {
+ }
+ 
+ void Graph_TaskSet00(GraphicsContext* gfxCtx) {
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES && DEBUG_FEATURES_UCODE_DISAS
+     static Gfx* sPrevTaskWorkBuffer = NULL;
+ #endif
+     OSTask_t* task = &gfxCtx->task.list.t;
+@@ -247,12 +252,14 @@ void Graph_TaskSet00(GraphicsContext* gfxCtx) {
+             LogUtils_LogHexDump(gGfxSPTaskYieldBuffer, sizeof(gGfxSPTaskYieldBuffer));
+ 
+             SREG(6) = -1;
++#if DEBUG_FEATURES_UCODE_DISAS
+             if (sPrevTaskWorkBuffer != NULL) {
+                 R_HREG_MODE = HREG_MODE_UCODE_DISAS;
+                 R_UCODE_DISAS_TOGGLE = 1;
+                 R_UCODE_DISAS_LOG_LEVEL = 2;
+                 Graph_DisassembleUCode(sPrevTaskWorkBuffer);
+             }
++#endif
+ #endif
+ 
+             Fault_AddHungupAndCrashImpl("RCP is HUNG UP!!", "Oh! MY GOD!!");
+@@ -260,7 +267,7 @@ void Graph_TaskSet00(GraphicsContext* gfxCtx) {
+ 
+         osRecvMesg(&gfxCtx->queue, &msg, OS_MESG_NOBLOCK);
+ 
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES && DEBUG_FEATURES_UCODE_DISAS
+         sPrevTaskWorkBuffer = gfxCtx->workBuffer;
+ #endif
+     }
+@@ -389,7 +396,7 @@ void Graph_Update(GraphicsContext* gfxCtx, GameState* gameState) {
+ 
+     CLOSE_DISPS(gfxCtx, "../graph.c", 1028);
+ 
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_UCODE_DISAS
+     if (R_HREG_MODE == HREG_MODE_PLAY && R_PLAY_ENABLE_UCODE_DISAS == 2) {
+         R_HREG_MODE = HREG_MODE_UCODE_DISAS;
+         R_UCODE_DISAS_TOGGLE = -1;

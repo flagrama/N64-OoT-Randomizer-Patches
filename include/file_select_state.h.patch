@@ -1,8 +1,8 @@
 diff --git a/include/file_select_state.h b/include/file_select_state.h
-index 6dc7cfadc..a8a21711b 100644
+index 6dc7cfadc..ddfb15324 100644
 --- a/include/file_select_state.h
 +++ b/include/file_select_state.h
-@@ -10,86 +10,90 @@
+@@ -10,86 +10,91 @@
  #include "view.h"
  
  typedef struct FileSelectState {
@@ -144,6 +144,7 @@ index 6dc7cfadc..a8a21711b 100644
 +    s16 controlsAlpha;
 +    s16 emptyFileTextAlpha;
 +    s16 randomizerAlpha;
++    s16 locationsAlpha;
 +    s16 highlightColor[4];
 +    s16 highlightPulseDir; // 0 fade out, 1 fade in
 +    s16 unk_1CAAC; // initialized but never used

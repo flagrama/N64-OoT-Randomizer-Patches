@@ -1,0 +1,36 @@
+diff --git a/src/boot/z_std_dma.c b/src/boot/z_std_dma.c
+index b121c9427..503243259 100644
+--- a/src/boot/z_std_dma.c
++++ b/src/boot/z_std_dma.c
+@@ -65,6 +65,10 @@ STACK(sDmaMgrStack, 0x500);
+ const char* sDmaMgrCurFileName;
+ s32 sDmaMgrCurFileLine;
+ 
++#endif
++
++#if DEBUG_FEATURES_DMA_NAMES
++
+ // dmadata filenames
+ #define DEFINE_DMA_ENTRY(_0, nameString) nameString,
+ 
+@@ -326,7 +330,7 @@ NORETURN void DmaMgr_Error(DmaRequest* req, const char* filename, const char* er
+  * @return Pointer to associated filename
+  */
+ const char* DmaMgr_FindFileName(UNUSED_NDEBUG uintptr_t vrom) {
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_DMA_NAMES
+     DmaEntry* iter = gDmaDataTable;
+     const char** name = sDmaMgrFileNames;
+ 
+@@ -639,7 +643,11 @@ void DmaMgr_Init(void) {
+ #if DEBUG_FEATURES
+     PRINTF("dma_rom_ad[]\n");
+ 
++#if DEBUG_FEATURES_DMA_NAMES
+     name = sDmaMgrFileNames;
++#else
++    name = NULL;
++#endif
+     iter = gDmaDataTable;
+     idx = 0;
+ 

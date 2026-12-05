@@ -96,13 +96,15 @@ SceneCmd nakaniwa_scene_02000060_AltHeaders_02003720_Cmds[] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_02003720_Cmds.inc.c"
 };
 
-ActorEntry nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003780_PlayerEntryList[LENGTH_nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003780_PlayerEntryList] = {
+ActorEntry nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003780_PlayerEntryList
+    [LENGTH_nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003780_PlayerEntryList] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003780_PlayerEntryList.inc.c"
-};
+    };
 
-RomFile nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003790_RoomList[LENGTH_nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003790_RoomList] = {
+RomFile nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003790_RoomList
+    [LENGTH_nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003790_RoomList] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003790_RoomList.inc.c"
-};
+    };
 
 Spawn nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003798_SpawnList[] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_02003798_SpawnList.inc.c"
@@ -112,21 +114,24 @@ s16 nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_0200379C_ExitList[] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_0200379C_ExitList.inc.c"
 };
 
-EnvLightSettings nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_020037A0_EnvLightSettingsList[LENGTH_nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_020037A0_EnvLightSettingsList] = {
+EnvLightSettings nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_020037A0_EnvLightSettingsList
+    [LENGTH_nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_020037A0_EnvLightSettingsList] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_02003720_Cmds_020037A0_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds[] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds.inc.c"
 };
 
-ActorEntry nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003830_PlayerEntryList[LENGTH_nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003830_PlayerEntryList] = {
+ActorEntry nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003830_PlayerEntryList
+    [LENGTH_nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003830_PlayerEntryList] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003830_PlayerEntryList.inc.c"
-};
+    };
 
-RomFile nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003840_RoomList[LENGTH_nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003840_RoomList] = {
+RomFile nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003840_RoomList
+    [LENGTH_nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003840_RoomList] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003840_RoomList.inc.c"
-};
+    };
 
 Spawn nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003848_SpawnList[] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003848_SpawnList.inc.c"
@@ -136,21 +141,24 @@ s16 nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_0200384C_ExitList[] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_0200384C_ExitList.inc.c"
 };
 
-EnvLightSettings nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003850_EnvLightSettingsList[LENGTH_nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003850_EnvLightSettingsList] = {
+EnvLightSettings nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003850_EnvLightSettingsList
+    [LENGTH_nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003850_EnvLightSettingsList] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020037D0_Cmds_02003850_EnvLightSettingsList.inc.c"
-};
+    };
 
 SceneCmd nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds[] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds.inc.c"
 };
 
-ActorEntry nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003910_PlayerEntryList[LENGTH_nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003910_PlayerEntryList] = {
+ActorEntry nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003910_PlayerEntryList
+    [LENGTH_nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003910_PlayerEntryList] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003910_PlayerEntryList.inc.c"
-};
+    };
 
-RomFile nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003920_RoomList[LENGTH_nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003920_RoomList] = {
+RomFile nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003920_RoomList
+    [LENGTH_nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003920_RoomList] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003920_RoomList.inc.c"
-};
+    };
 
 Spawn nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003928_SpawnList[] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003928_SpawnList.inc.c"
@@ -160,9 +168,10 @@ s16 nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_0200392C_ExitList[] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_0200392C_ExitList.inc.c"
 };
 
-EnvLightSettings nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003930_EnvLightSettingsList[LENGTH_nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003930_EnvLightSettingsList] = {
+EnvLightSettings nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003930_EnvLightSettingsList
+    [LENGTH_nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003930_EnvLightSettingsList] = {
 #include "assets/scenes/indoors/nakaniwa/nakaniwa_scene_02000060_AltHeaders_020038B0_Cmds_02003930_EnvLightSettingsList.inc.c"
-};
+    };
 
 CutsceneData gZeldasCourtyardMeetCs[] = {
 #include "assets/scenes/indoors/nakaniwa/gZeldasCourtyardMeetCs.csdata.inc.c"

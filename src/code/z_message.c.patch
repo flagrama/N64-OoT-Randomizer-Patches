@@ -1,8 +1,173 @@
 diff --git a/src/code/z_message.c b/src/code/z_message.c
-index bb7c7dbf4..304709fc9 100644
+index bb7c7dbf4..2aab65c8c 100644
 --- a/src/code/z_message.c
 +++ b/src/code/z_message.c
-@@ -1500,9 +1500,9 @@ void Message_DrawText(PlayState* play, Gfx** gfxP) {
+@@ -299,6 +299,8 @@ s16 sOcarinaButtonCEnvR;
+ s16 sOcarinaButtonCEnvB;
+ s16 sOcarinaButtonCEnvG;
+ 
++static u8 sSongLocation; // randomizer
++
+ void Message_ResetOcarinaNoteState(void) {
+     R_OCARINA_BUTTONS_YPOS(0) = 189;
+     R_OCARINA_BUTTONS_YPOS(1) = 184;
+@@ -408,38 +410,6 @@ void Message_HandleChoiceSelection(PlayState* play, char numChoices) {
+         (numChoices == 1) ? R_TEXT_CHOICE_YPOS(msgCtx->choiceIndex + 1) : R_TEXT_CHOICE_YPOS(msgCtx->choiceIndex);
+ }
+ 
+-void Message_DrawTextChar(PlayState* play, void* textureImage, Gfx** p) {
+-    MessageContext* msgCtx = &play->msgCtx;
+-    Gfx* gfx = *p;
+-    s16 x = msgCtx->textPosX;
+-    s16 y = msgCtx->textPosY;
+-    STACK_PAD(s32);
+-
+-    gDPPipeSync(gfx++);
+-
+-    sCharTexSize = (R_TEXT_CHAR_SCALE / 100.0f) * 16.0f;
+-    sCharTexScale = 1024.0f / (R_TEXT_CHAR_SCALE / 100.0f);
+-
+-    gDPLoadTextureBlock_4b(gfx++, textureImage, G_IM_FMT_I, FONT_CHAR_TEX_WIDTH, FONT_CHAR_TEX_HEIGHT, 0,
+-                           G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD,
+-                           G_TX_NOLOD);
+-
+-    // Draw drop shadow
+-    if (msgCtx->textBoxType != TEXTBOX_TYPE_NONE_NO_SHADOW) {
+-        gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, msgCtx->textColorAlpha);
+-        gSPTextureRectangle(gfx++, (x + R_TEXT_DROP_SHADOW_OFFSET) << 2, (y + R_TEXT_DROP_SHADOW_OFFSET) << 2,
+-                            (x + R_TEXT_DROP_SHADOW_OFFSET + sCharTexSize) << 2,
+-                            (y + R_TEXT_DROP_SHADOW_OFFSET + sCharTexSize) << 2, G_TX_RENDERTILE, 0, 0, sCharTexScale,
+-                            sCharTexScale);
+-    }
+-
+-    gDPPipeSync(gfx++);
+-    gDPSetPrimColor(gfx++, 0, 0, msgCtx->textColorR, msgCtx->textColorG, msgCtx->textColorB, msgCtx->textColorAlpha);
+-    gSPTextureRectangle(gfx++, x << 2, y << 2, (x + sCharTexSize) << 2, (y + sCharTexSize) << 2, G_TX_RENDERTILE, 0, 0,
+-                        sCharTexScale, sCharTexScale);
+-    *p = gfx;
+-}
+-
+ // resizes textboxes when opening them
+ void Message_GrowTextbox(MessageContext* msgCtx) {
+     static f32 sWidthCoefficients[] = {
+@@ -852,7 +822,7 @@ void Message_DrawTextboxIcon(PlayState* play, Gfx** p, s16 x, s16 y) {
+ }
+ 
+ #define MESSAGE_SPACE_WIDTH 6
+-f32 sFontWidths[144] = {
++static f32 sFontWidths[144] = {
+     8.0f,  // ' '
+     8.0f,  // '!'
+     6.0f,  // '"'
+@@ -1003,6 +973,83 @@ f32 sFontWidths[144] = {
+     14.0f, // ?
+ };
+ 
++void Message_QueueGlyph(MessageTextBatch* batch, u8 glyphIndex, s16 x, s16 y, Color_RGBA8 color) {
++    if (batch->count >= batch->capacity) {
++        return;
++    }
++
++    batch->glyphs[batch->count++] = (MessageGlyph){ .x = x, .y = y, .color = color, .glyphIndex = glyphIndex };
++    batch->seen[glyphIndex >> 3] |= 1 << (glyphIndex & 7);
++}
++
++s16 Message_WalkText(MessageTextBatch* batch, const char* text, s16 x, s16 y, s16 maxWidth, Color_RGBA8 color,
++                     bool emit) {
++    s16 cursorX = x;
++
++    for (const char* c = text; *c != '\0'; c++) {
++        u8 glyphIndex = *c - ' ';
++        s16 width = sFontWidths[glyphIndex] * batch->scale + 0.5f;
++
++        if ((cursorX + width - x) > maxWidth) {
++            break;
++        }
++
++        if (emit && glyphIndex != 0) {
++            Message_QueueGlyph(batch, glyphIndex, cursorX, y, color);
++        }
++
++        cursorX += width;
++    }
++
++    return cursorX - x;
++}
++
++static Gfx* Message_FlushTextBatchPass(Gfx* gfx, Font* font, MessageTextBatch* batch, s16 offset) {
++    s32 charTexSize = batch->scale * 16.0f;
++    s32 charTexScale = 1024.0f / batch->scale;
++
++    for (s32 glyphIndex = 0; glyphIndex < FONT_CHARSET_COUNT; glyphIndex++) {
++        if (!(batch->seen[glyphIndex >> 3] & (1 << (glyphIndex & 7)))) {
++            continue;
++        }
++
++        gDPPipeSync(gfx++);
++        gDPLoadTextureBlock_4b(gfx++, &font->charsetBuf[glyphIndex * FONT_CHAR_TEX_SIZE], G_IM_FMT_I,
++                               FONT_CHAR_TEX_WIDTH, FONT_CHAR_TEX_HEIGHT, 0, G_TX_NOMIRROR | G_TX_CLAMP,
++                               G_TX_NOMIRROR | G_TX_CLAMP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
++
++        for (s32 i = 0; i < batch->count; i++) {
++            MessageGlyph* glyph = &batch->glyphs[i];
++
++            if (glyph->glyphIndex != glyphIndex) {
++                continue;
++            }
++
++            s16 x = glyph->x + offset;
++            s16 y = glyph->y + offset;
++
++            if (offset != 0) {
++                gDPSetPrimColor(gfx++, 0, 0, 0, 0, 0, glyph->color.a);
++            } else {
++                gDPSetPrimColor(gfx++, 0, 0, glyph->color.r, glyph->color.g, glyph->color.b, glyph->color.a);
++            }
++            gSPTextureRectangle(gfx++, x << 2, y << 2, (x + charTexSize) << 2, (y + charTexSize) << 2, G_TX_RENDERTILE,
++                                0, 0, charTexScale, charTexScale);
++        }
++    }
++
++    return gfx;
++}
++
++void Message_FlushTextBatch(Gfx** gfxP, Font* font, MessageTextBatch* batch) {
++    Gfx* gfx = *gfxP;
++
++    if (batch->shadowOffset != 0) {
++        gfx = Message_FlushTextBatchPass(gfx, font, batch, batch->shadowOffset);
++    }
++    *gfxP = Message_FlushTextBatchPass(gfx, font, batch, 0);
++}
++
+ u16 Message_DrawItemIcon(PlayState* play, u16 itemId, Gfx** p, u16 i) {
+     STACK_PAD(s32);
+     Gfx* gfx = *p;
+@@ -1421,14 +1468,13 @@ void Message_DrawTextWide(PlayState* play, Gfx** gfxP) {
+  * Draws the text contents of an eng/ger/fra textbox, up to the current point that has
+  * been scrolled to so far.
+  */
+-void Message_DrawText(PlayState* play, Gfx** gfxP) {
++void Message_WalkDecodedText(PlayState* play, Gfx** gfxP, MessageTextBatch* batch) {
+     MessageContext* msgCtx = &play->msgCtx;
+     STACK_PAD(s16);
+     u8 character;
+     u16 j;
+     u16 i;
+     u16 sfxHi;
+-    u16 charTexIdx;
+     Font* font = &play->msgCtx.font;
+     Gfx* gfx = *gfxP;
+ 
+@@ -1446,7 +1492,6 @@ void Message_DrawText(PlayState* play, Gfx** gfxP) {
+     }
+ 
+     msgCtx->unk_E3D0 = 0;
+-    charTexIdx = 0;
+ 
+     for (i = 0; i < msgCtx->textDrawPos; i++) {
+         character = MSG_BUF_DECODED[i];
+@@ -1500,10 +1545,12 @@ void Message_DrawText(PlayState* play, Gfx** gfxP) {
                                                        msgCtx->msgMode < MSGMODE_SCARECROW_LONG_RECORDING_START))) {
                      for (j = i;; j++) {
                          character = MSG_BUF_DECODED[j];
@@ -10,11 +175,15 @@ index bb7c7dbf4..304709fc9 100644
 +                        if (character == MESSAGE_SHIFT || character == MESSAGE_ITEM_ICON) {
                              j++;
 -                        } else if ((character == MESSAGE_QUICKTEXT_DISABLE) || (character == MESSAGE_PERSISTENT) ||
-+                        } else if (((character == MESSAGE_QUICKTEXT_DISABLE) && msgCtx->textBoxType >= TEXTBOX_TYPE_OCARINA) || (character == MESSAGE_PERSISTENT) ||
-                                    (character == MESSAGE_EVENT) || (character == MESSAGE_BOX_BREAK_DELAYED) ||
+-                                   (character == MESSAGE_EVENT) || (character == MESSAGE_BOX_BREAK_DELAYED) ||
++                        } else if (((character == MESSAGE_QUICKTEXT_DISABLE) &&
++                                    (!gSaveContext.quicktextSetting || msgCtx->textBoxType >= TEXTBOX_TYPE_OCARINA)) ||
++                                   (character == MESSAGE_PERSISTENT) || (character == MESSAGE_EVENT) ||
++                                   (character == MESSAGE_BOX_BREAK_DELAYED) ||
                                     (character == MESSAGE_AWAIT_BUTTON_PRESS) || (character == MESSAGE_BOX_BREAK) ||
                                     (character == MESSAGE_END)) {
-@@ -1620,7 +1620,9 @@ void Message_DrawText(PlayState* play, Gfx** gfxP) {
+                             break;
+@@ -1620,7 +1667,9 @@ void Message_DrawText(PlayState* play, Gfx** gfxP) {
                  msgCtx->textDelay = MSG_BUF_DECODED[++i];
                  break;
              case MESSAGE_UNSKIPPABLE:
@@ -25,12 +194,55 @@ index bb7c7dbf4..304709fc9 100644
                  break;
              case MESSAGE_TWO_CHOICE:
                  msgCtx->textboxEndType = TEXTBOX_ENDTYPE_2_CHOICE;
-@@ -2139,6 +2141,12 @@ void Message_Decode(PlayState* play) {
+@@ -1701,8 +1750,9 @@ void Message_DrawText(PlayState* play, Gfx** gfxP) {
+                 }
+ #endif
+ 
+-                Message_DrawTextChar(play, &font->charTexBuf[charTexIdx], &gfx);
+-                charTexIdx += FONT_CHAR_TEX_SIZE;
++                Message_QueueGlyph(batch, character - ' ', msgCtx->textPosX, msgCtx->textPosY,
++                                   (Color_RGBA8){ msgCtx->textColorR, msgCtx->textColorG, msgCtx->textColorB,
++                                                  msgCtx->textColorAlpha });
+ 
+                 msgCtx->textPosX += (s32)(sFontWidths[character - ' '] * (R_TEXT_CHAR_SCALE / 100.0f));
+                 break;
+@@ -1717,6 +1767,20 @@ void Message_DrawText(PlayState* play, Gfx** gfxP) {
+     *gfxP = gfx;
+ }
+ 
++void Message_DrawText(PlayState* play, Gfx** gfxP) {
++    static MessageGlyph sTextboxGlyphs[120];
++    MessageContext* msgCtx = &play->msgCtx;
++    MessageTextBatch batch = {
++        .glyphs = sTextboxGlyphs,
++        .capacity = ARRAY_COUNT(sTextboxGlyphs),
++        .scale = R_TEXT_CHAR_SCALE / 100.0f,
++        .shadowOffset = (msgCtx->textBoxType != TEXTBOX_TYPE_NONE_NO_SHADOW) ? R_TEXT_DROP_SHADOW_OFFSET : 0,
++    };
++
++    Message_WalkDecodedText(play, gfxP, &batch);
++    Message_FlushTextBatch(gfxP, &msgCtx->font, &batch);
++}
++
+ void Message_LoadItemIcon(PlayState* play, u16 itemId, s16 y) {
+     static s16 sIconItem32XOffsets[] = LANGUAGE_ARRAY(54, 74, 74, 74);
+     static s16 sIconItem24XOffsets[] = LANGUAGE_ARRAY(50, 72, 72, 72);
+@@ -1749,7 +1813,9 @@ void Message_LoadItemIcon(PlayState* play, u16 itemId, s16 y) {
+ void Message_Decode(PlayState* play) {
+     MessageContext* msgCtx = &play->msgCtx;
+     Font* font = &play->msgCtx.font;
++#if OOT_NTSC
+     s32 charTexIdx = 0;
++#endif
+     s16 i;
+ #if !(PLATFORM_GC && OOT_PAL)
+ #if OOT_NTSC
+@@ -2139,6 +2205,12 @@ void Message_Decode(PlayState* play) {
      } else
  #endif
      {
-+        if (gSaveContext.quicktextSetting
-+            && msgCtx->ocarinaAction != OCARINA_ACTION_SCARECROW_LONG_PLAYBACK && msgCtx->ocarinaAction != OCARINA_ACTION_SCARECROW_SPAWN_PLAYBACK) {
++        if (gSaveContext.quicktextSetting && msgCtx->ocarinaAction != OCARINA_ACTION_SCARECROW_LONG_PLAYBACK &&
++            msgCtx->ocarinaAction != OCARINA_ACTION_SCARECROW_SPAWN_PLAYBACK) {
 +            msgCtx->msgBufDecoded[decodedBufPos] = MESSAGE_QUICKTEXT_ENABLE;
 +            decodedBufPos++;
 +        }
@@ -38,3 +250,185 @@ index bb7c7dbf4..304709fc9 100644
          // English text for NTSC, eng/ger/fra text for PAL
          for (;;) {
              curChar = MSG_BUF_DECODED[decodedBufPos] = MSG_BUF[msgCtx->msgBufPos];
+@@ -2219,10 +2291,6 @@ void Message_Decode(PlayState* play) {
+                         curChar -= FILENAME_LOWERCASE('a');
+                         curChar += 'a';
+                     }
+-                    if (curChar != ' ') {
+-                        Font_LoadChar(font, curChar - ' ', charTexIdx);
+-                        charTexIdx += FONT_CHAR_TEX_SIZE;
+-                    }
+                     PRINTF("%x ", curChar);
+                     MSG_BUF_DECODED[decodedBufPos] = curChar;
+                     decodedBufPos++;
+@@ -2253,18 +2321,12 @@ void Message_Decode(PlayState* play) {
+                 }
+ 
+                 for (i = 0; i < 4; i++) {
+-                    Font_LoadChar(font, digits[i] + '0' - ' ', charTexIdx);
+-                    charTexIdx += FONT_CHAR_TEX_SIZE;
+                     MSG_BUF_DECODED[decodedBufPos] = digits[i] + '0';
+                     decodedBufPos++;
+                     if (i == 1) {
+-                        Font_LoadChar(font, '"' - ' ', charTexIdx);
+-                        charTexIdx += FONT_CHAR_TEX_SIZE;
+                         MSG_BUF_DECODED[decodedBufPos] = '"';
+                         decodedBufPos++;
+                     } else if (i == 3) {
+-                        Font_LoadChar(font, '"' - ' ', charTexIdx);
+-                        charTexIdx += FONT_CHAR_TEX_SIZE;
+                         MSG_BUF_DECODED[decodedBufPos] = '"';
+                     }
+                 }
+@@ -2294,9 +2356,7 @@ void Message_Decode(PlayState* play) {
+                         loadChar = true;
+                     }
+                     if (loadChar) {
+-                        Font_LoadChar(font, digits[i] + '0' - ' ', charTexIdx);
+                         MSG_BUF_DECODED[decodedBufPos] = digits[i] + '0';
+-                        charTexIdx += FONT_CHAR_TEX_SIZE;
+                         decodedBufPos++;
+                     }
+                 }
+@@ -2324,8 +2384,6 @@ void Message_Decode(PlayState* play) {
+                         loadChar = true;
+                     }
+                     if (loadChar) {
+-                        Font_LoadChar(font, digits[i] + '0' - ' ', charTexIdx);
+-                        charTexIdx += FONT_CHAR_TEX_SIZE;
+                         MSG_BUF_DECODED[decodedBufPos] = digits[i] + '0';
+                         PRINTF("%x(%x) ", digits[i] + '0' - ' ', digits[i]);
+                         decodedBufPos++;
+@@ -2344,8 +2402,6 @@ void Message_Decode(PlayState* play) {
+ 
+                 for (i = 0; i < 2; i++) {
+                     if (i == 1 || digits[i] != 0) {
+-                        Font_LoadChar(font, digits[i] + '0' - ' ', charTexIdx);
+-                        charTexIdx += FONT_CHAR_TEX_SIZE;
+                         MSG_BUF_DECODED[decodedBufPos] = digits[i] + '0';
+                         PRINTF("%x(%x) ", digits[i] + '0' - ' ', digits[i]);
+                         decodedBufPos++;
+@@ -2402,9 +2458,7 @@ void Message_Decode(PlayState* play) {
+                                 loadChar = true;
+                             }
+                             if (loadChar) {
+-                                Font_LoadChar(font, digits[i] + '0' - ' ', charTexIdx);
+                                 MSG_BUF_DECODED[decodedBufPos] = digits[i] + '0';
+-                                charTexIdx += FONT_CHAR_TEX_SIZE;
+                                 decodedBufPos++;
+                             }
+                         }
+@@ -2432,18 +2486,12 @@ void Message_Decode(PlayState* play) {
+                         }
+ 
+                         for (i = 0; i < 4; i++) {
+-                            Font_LoadChar(font, digits[i] + '0' - ' ', charTexIdx);
+-                            charTexIdx += FONT_CHAR_TEX_SIZE;
+                             MSG_BUF_DECODED[decodedBufPos] = digits[i] + '0';
+                             decodedBufPos++;
+                             if (i == 1) {
+-                                Font_LoadChar(font, '"' - ' ', charTexIdx);
+-                                charTexIdx += FONT_CHAR_TEX_SIZE;
+                                 MSG_BUF_DECODED[decodedBufPos] = '"';
+                                 decodedBufPos++;
+                             } else if (i == 3) {
+-                                Font_LoadChar(font, '"' - ' ', charTexIdx);
+-                                charTexIdx += FONT_CHAR_TEX_SIZE;
+                                 MSG_BUF_DECODED[decodedBufPos] = '"';
+                             }
+                         }
+@@ -2465,13 +2513,9 @@ void Message_Decode(PlayState* play) {
+                 }
+ 
+                 for (i = 0; i < 4; i++) {
+-                    Font_LoadChar(font, digits[i] + '0' - ' ', charTexIdx);
+-                    charTexIdx += FONT_CHAR_TEX_SIZE;
+                     MSG_BUF_DECODED[decodedBufPos] = digits[i] + '0';
+                     decodedBufPos++;
+                     if (i == 1) {
+-                        Font_LoadChar(font, ':' - ' ', charTexIdx);
+-                        charTexIdx += FONT_CHAR_TEX_SIZE;
+                         MSG_BUF_DECODED[decodedBufPos] = ':';
+                         decodedBufPos++;
+                     }
+@@ -2535,7 +2579,6 @@ void Message_Decode(PlayState* play) {
+                     msgCtx->choiceNum = 3;
+                 } else if (curChar != MESSAGE_CHAR_SPACE) {
+ #if !PLATFORM_IQUE
+-                    Font_LoadChar(font, curChar - ' ', charTexIdx);
+ #else
+                     u8 nextChar;
+ 
+@@ -2549,7 +2592,6 @@ void Message_Decode(PlayState* play) {
+                         Font_LoadChar(font, curChar - ' ', charTexIdx);
+                     }
+ #endif
+-                    charTexIdx += FONT_CHAR_TEX_SIZE;
+                 }
+             }
+             decodedBufPos++;
+@@ -2944,6 +2986,11 @@ void Message_StartOcarinaSunsSongDisabled(PlayState* play, u16 ocarinaActionId)
+     Message_StartOcarinaImpl(play, ocarinaActionId);
+ }
+ 
++void Message_StartOcarinaLearn(PlayState* play, u16 ocarinaActionId) {
++    play->msgCtx.disableSunsSong = gSaveContext.save.randomizer.shuffleSongs != SHUFFLE_SONGS_NONE;
++    Message_StartOcarinaImpl(play, Randomizer_RemapSongAction(ocarinaActionId, &sSongLocation));
++}
++
+ u8 Message_GetState(MessageContext* msgCtx) {
+     u8 state;
+ 
+@@ -3389,7 +3436,9 @@ void Message_DrawMain(PlayState* play, Gfx** p) {
+                         msgCtx->textBoxType = TEXTBOX_TYPE_OCARINA;
+                         msgCtx->stateTimer = 1;
+                     } else if (msgCtx->msgMode == MSGMODE_SONG_PLAYBACK_SUCCESS) {
+-                        if (msgCtx->lastPlayedSong >= OCARINA_SONG_SARIAS) {
++                        // playback all learned songs when shuffled
++                        if (msgCtx->lastPlayedSong >= OCARINA_SONG_SARIAS ||
++                            gSaveContext.save.randomizer.shuffleSongs != SHUFFLE_SONGS_NONE) {
+                             Message_ContinueTextbox(play, 0x86F); // Ocarina
+                             msgCtx->msgMode = MSGMODE_SONG_PLAYED;
+                             msgCtx->textBoxType = TEXTBOX_TYPE_OCARINA;
+@@ -3490,13 +3539,14 @@ void Message_DrawMain(PlayState* play, Gfx** p) {
+                 if (msgCtx->stateTimer == 0) {
+                     PRINTF(T("ocarina_no=%d  選曲=%d\n", "ocarina_no=%d  Song Chosen=%d\n"), msgCtx->ocarinaAction,
+                            0x16);
+-                    if (msgCtx->ocarinaAction < OCARINA_ACTION_TEACH_SARIA) {
++                    // Keep teacher instrument when songs shuffled
++                    if (sSongLocation <= ITEM_SONG_PRELUDE) {
+                         AudioOcarina_SetInstrument(OCARINA_INSTRUMENT_HARP);
+-                    } else if (msgCtx->ocarinaAction == OCARINA_ACTION_TEACH_EPONA) {
++                    } else if (sSongLocation == ITEM_SONG_EPONA) {
+                         AudioOcarina_SetInstrument(OCARINA_INSTRUMENT_MALON);
+-                    } else if (msgCtx->ocarinaAction == OCARINA_ACTION_TEACH_LULLABY) {
++                    } else if (sSongLocation == ITEM_SONG_LULLABY) {
+                         AudioOcarina_SetInstrument(OCARINA_INSTRUMENT_WHISTLE);
+-                    } else if (msgCtx->ocarinaAction == OCARINA_ACTION_TEACH_STORMS) {
++                    } else if (sSongLocation == ITEM_SONG_STORMS) {
+                         AudioOcarina_SetInstrument(OCARINA_INSTRUMENT_GRIND_ORGAN);
+                     } else {
+                         AudioOcarina_SetInstrument(OCARINA_INSTRUMENT_DEFAULT);
+@@ -3625,7 +3675,7 @@ void Message_DrawMain(PlayState* play, Gfx** p) {
+                            msgCtx->ocarinaStaff->state);
+                     msgCtx->lastPlayedSong = msgCtx->ocarinaStaff->state;
+                     msgCtx->msgMode = MSGMODE_SONG_PLAYBACK_SUCCESS;
+-                    Item_Give(play, ITEM_SONG_MINUET + gOcarinaSongItemMap[msgCtx->ocarinaStaff->state]);
++                    Randomizer_GiveSongLocation(play, sSongLocation);
+                     PRINTF_COLOR_YELLOW();
+                     PRINTF(T("z_message.c 取得メロディ＝%d\n", "z_message.c Song Acquired = %d\n"),
+                            ITEM_SONG_MINUET + msgCtx->ocarinaStaff->state);
+@@ -3642,7 +3692,12 @@ void Message_DrawMain(PlayState* play, Gfx** p) {
+             case MSGMODE_OCARINA_AWAIT_INPUT:
+                 DRAW_TEXT(play, &gfx, false);
+                 if (Message_ShouldAdvance(play)) {
+-                    Message_StartOcarina(play, msgCtx->ocarinaAction);
++                    if (gSaveContext.save.randomizer.shuffleSongs != SHUFFLE_SONGS_NONE) {
++                        // This is the retry, Skip non-Impl to avoid reevaluating song location
++                        Message_StartOcarinaImpl(play, msgCtx->ocarinaAction);
++                    } else {
++                        Message_StartOcarina(play, msgCtx->ocarinaAction);
++                    }
+                 }
+                 break;
+             case MSGMODE_SCARECROW_LONG_RECORDING_START:

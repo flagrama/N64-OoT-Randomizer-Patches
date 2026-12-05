@@ -1,0 +1,22 @@
+diff --git a/src/overlays/actors/ovl_En_Horse/z_en_horse.c b/src/overlays/actors/ovl_En_Horse/z_en_horse.c
+index 264a7d6eb..368af79aa 100644
+--- a/src/overlays/actors/ovl_En_Horse/z_en_horse.c
++++ b/src/overlays/actors/ovl_En_Horse/z_en_horse.c
+@@ -2399,6 +2399,17 @@ void EnHorse_CutsceneUpdate(EnHorse* this, PlayState* play) {
+     CsCmdActorCue* playerCue = play->csCtx.playerCue;
+ 
+     if (play->csCtx.state == 3) {
++        // Finish the move and any jump in progress if the cutscene is skipped
++        if (play->csCtx.skipping && playerCue != NULL) {
++            this->actor.world.pos.x = playerCue->endPos.x;
++            this->actor.world.pos.y = playerCue->endPos.y;
++            this->actor.world.pos.z = playerCue->endPos.z;
++            this->actor.prevPos = this->actor.world.pos;
++            this->stateFlags &= ~ENHORSE_JUMPING;
++            this->actor.gravity = -3.5f;
++            this->actor.velocity.y = 0.0f;
++        }
++
+         this->playerControlled = 1;
+         this->actor.params = HORSE_PTYPE_10;
+         this->action = ENHORSE_ACT_IDLE;

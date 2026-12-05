@@ -1,0 +1,38 @@
+diff --git a/src/overlays/actors/ovl_En_Ru1/z_en_ru1.c b/src/overlays/actors/ovl_En_Ru1/z_en_ru1.c
+index fe609a132..a0a3999e2 100644
+--- a/src/overlays/actors/ovl_En_Ru1/z_en_ru1.c
++++ b/src/overlays/actors/ovl_En_Ru1/z_en_ru1.c
+@@ -2346,6 +2346,11 @@ void EnRu1_InitBesideDoorSwitch(EnRu1* this, PlayState* play) {
+         PRINTF(T("スイッチルトセット!!!!!!!!!!!!!!!!!!!!!!\n", "Ruto switch set!!!!!!!!!!!!!!!!!!!!!!\n"));
+     } else {
+         PRINTF(T("スイッチルトセットしない!!!!!!!!!!!!!!!!!!!!!!\n", "Ruto switch not set!!!!!!!!!!!!!!!!!!!!!!\n"));
++        // Ruto never comes back once she has the sapphire, which would leave nothing to hold the map room's switch
++        if (GET_INFTABLE(INFTABLE_RUTO_HAS_SAPPHIRE)) {
++            Actor_Spawn(&play->actorCtx, play, ACTOR_OBJ_KIBAKO, this->actor.world.pos.x, this->actor.world.pos.y,
++                        this->actor.world.pos.z, 0, 0, 0, -1);
++        }
+         Actor_Kill(&this->actor);
+     }
+ }
+@@ -2369,6 +2374,21 @@ void EnRu1_Update(Actor* thisx, PlayState* play) {
+         return;
+     }
+ 
++    // Ensure Ruto's flags are set when skipping cutscenes
++    if (EnRu1_IsCsStateIdle(play)) {
++        if (this->action >= ENRU1_ACTION_MEETING_FACING_LINK &&
++            this->action <= ENRU1_ACTION_MEETING_FALLING_DOWN_HOLE) {
++            SET_INFTABLE(INFTABLE_RUTO_MET_FIRST_TIME);
++            this->action = ENRU1_ACTION_MEETING_END;
++        } else if (this->action >= ENRU1_ACTION_RETRIEVING_SAPPHIRE &&
++                   this->action <= ENRU1_ACTION_DONE_HOLDING_SAPPHIRE) {
++            // The platform ride only startles her out of a looping animation
++            EnRu1_AnimationChange(this, &gRutoChildWait2Anim, ANIMMODE_LOOP, 0, false);
++            EnRu1_StopWalkingTowardSapphire(this);
++            this->action = ENRU1_ACTION_MISSION_ACCOMPLISHED;
++        }
++    }
++
+     sActionFuncs[this->action](this, play);
+ }
+ 

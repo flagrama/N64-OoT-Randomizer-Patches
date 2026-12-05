@@ -1,23 +1,24 @@
 #ifndef R_ITEM_H
 #define R_ITEM_H 1
-#include "r_containers.h"
 
+#include "randomizer_play.h"
+
+#include "item.h"
 #include "scene.h"
-
-typedef struct ItemInfo ItemInfo;
+#include "ultra64.h"
 
 typedef struct Item Item;
 struct Item {
-    char const* name;
-    ItemInfo* info;
-    SceneID scene;
+    u8 id;
+    u8 scene;
 };
 
-struct Item_v {
-    Item* data;
-};
+typedef struct ItemList {
+    u32 count;
+    Item items[LOCATION_MAX];
+} ItemList;
 
-ItemVector Item_Factory(StringVector itemNames);
-Item* Item_Init(char const* name, bool event);
+void ItemList_Push(ItemList* list, ItemID id, SceneID scene);
+void ItemList_Shuffle(ItemList* list);
 
 #endif

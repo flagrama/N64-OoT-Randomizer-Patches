@@ -1,53 +1,16 @@
 diff --git a/src/overlays/actors/ovl_Object_Kankyo/z_object_kankyo.c b/src/overlays/actors/ovl_Object_Kankyo/z_object_kankyo.c
-index ecb37b39a..12bc832fc 100644
+index ecb37b39a..d22597487 100644
 --- a/src/overlays/actors/ovl_Object_Kankyo/z_object_kankyo.c
 +++ b/src/overlays/actors/ovl_Object_Kankyo/z_object_kankyo.c
-@@ -923,8 +923,48 @@ void ObjectKankyo_Beams(ObjectKankyo* this, PlayState* play) {
+@@ -919,6 +919,11 @@ void ObjectKankyo_Beams(ObjectKankyo* this, PlayState* play) {
+     if (play->csCtx.state != CS_STATE_IDLE) {
+         for (i = 0; i < 6; i++) {
+             if (play->csCtx.actorCues[i + 1] != NULL && play->csCtx.actorCues[i + 1]->id == 2) {
++                if (Cutscene_SkipFadedOut(play)) {
++                    this->effects[i].size = 0.0f;
++                    continue;
++                }
++
+                 if (this->effects[i].size == 0.1f) {
                      Audio_PlayCutsceneEffectsSequence(SEQ_CS_EFFECTS_TRIAL_DESTROY);
                  }
-                 Math_ApproachZeroF(&this->effects[i].size, 0.1f, 0.1f);
-+            } else if (Flags_GetEventChkInf(EVENTCHKINF_C3)) {
-+                this->effects[i].size = 0.0f;
-             }
-         }
-+    } else if (gSaveContext.cutsceneTrigger == 0) {
-+        /* Skipped cutscene, scale beam anyway */
-+        if (gSaveContext.save.entranceIndex == ENTR_INSIDE_GANONS_CASTLE_2) {
-+            if (this->effects[0].size == 0.1f) {
-+                Audio_PlayCutsceneEffectsSequence(SEQ_CS_EFFECTS_TRIAL_DESTROY);
-+            }
-+            Math_ApproachZeroF(&this->effects[0].size, 0.1f, 0.1f);
-+        }
-+        if (gSaveContext.save.entranceIndex == ENTR_INSIDE_GANONS_CASTLE_3) {
-+            if (this->effects[1].size == 0.1f) {
-+                Audio_PlayCutsceneEffectsSequence(SEQ_CS_EFFECTS_TRIAL_DESTROY);
-+            }
-+            Math_ApproachZeroF(&this->effects[1].size, 0.1f, 0.1f);
-+        }
-+        if (gSaveContext.save.entranceIndex == ENTR_INSIDE_GANONS_CASTLE_4) {
-+            if (this->effects[2].size == 0.1f) {
-+                Audio_PlayCutsceneEffectsSequence(SEQ_CS_EFFECTS_TRIAL_DESTROY);
-+            }
-+            Math_ApproachZeroF(&this->effects[2].size, 0.1f, 0.1f);
-+        }
-+        if (gSaveContext.save.entranceIndex == ENTR_INSIDE_GANONS_CASTLE_5) {
-+            if (this->effects[3].size == 0.1f) {
-+                Audio_PlayCutsceneEffectsSequence(SEQ_CS_EFFECTS_TRIAL_DESTROY);
-+            }
-+            Math_ApproachZeroF(&this->effects[3].size, 0.1f, 0.1f);
-+        }
-+        if (gSaveContext.save.entranceIndex == ENTR_INSIDE_GANONS_CASTLE_6) {
-+            if (this->effects[4].size == 0.1f) {
-+                Audio_PlayCutsceneEffectsSequence(SEQ_CS_EFFECTS_TRIAL_DESTROY);
-+            }
-+            Math_ApproachZeroF(&this->effects[4].size, 0.1f, 0.1f);
-+        }
-+        if (gSaveContext.save.entranceIndex == ENTR_INSIDE_GANONS_CASTLE_7) {
-+            if (this->effects[5].size == 0.1f) {
-+                Audio_PlayCutsceneEffectsSequence(SEQ_CS_EFFECTS_TRIAL_DESTROY);
-+            }
-+            Math_ApproachZeroF(&this->effects[5].size, 0.1f, 0.1f);
-+        }
-     }
- }
- 

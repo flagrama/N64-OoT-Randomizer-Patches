@@ -1,51 +1,45 @@
 #include "r_location.h"
 
 #include "r_tables.h"
-#include "zelda_arena.h"
 
-Location* Location_Init(char const* name, LocationType const type, SceneID const scene, unsigned const flag, ItemID vanillaItem) {
-    Location* location = ZELDA_ARENA_MALLOC(sizeof(Location), __FILE_NAME__, __LINE__);
-    memset(location, 0, sizeof(Location));
+#include "randomizer_play.h"
+#include "save.h"
+#include "libc64/qrand.h"
 
-    Location const temp = {
-        .name = name,
-        .type = type,
-        .scene = scene,
-        .flag = flag,
-        .vanillaItem = vanillaItem,
-    };
-    *location = temp;
+void LocationList_Shuffle(LocationList* list) {
+    for (u32 i = 0; i < list->count; i++) {
+        u32 pick = i + Rand_Next_Mod(list->count - i);
+        u8 picked = list->ids[pick];
 
-    return location;
-}
+        for (u32 j = pick; j > i; j--) {
+            list->ids[j] = list->ids[j - 1];
+        }
 
-Location* Location_Factory(const size_t locationTableIndex) {
-    if (locationTable[locationTableIndex].name == NULL) {
-        return NULL;
+        list->ids[i] = picked;
     }
-    Location* location = Location_Init(
-        locationTable[locationTableIndex].name,
-        locationTable[locationTableIndex].type,
-        locationTable[locationTableIndex].scene,
-        locationTable[locationTableIndex].flag,
-        locationTable[locationTableIndex].vanillaItem
-    );
-
-    return location;
 }
 
-bool CanFillFast(Location location, Item item) {
-    if (location.parentRegion == NULL) {
+void LocationList_Erase(LocationList* list, u32 index) {
+    list->count--;
+    for (u32 i = index; i < list->count; i++) {
+        list->ids[i] = list->ids[i + 1];
+    }
+}
+
+LocationShuffleMode Location_GetMode(u32 location) {
+    return (location < LOCATION_MAX) ? LOCATION_GET_MODE(location) : LOCATION_SHUFFLE_ANY;
+}
+
+bool Location_CanFill(u32 location, Search* search, Item item, bool checkAccess) {
+    if (Location_GetMode(location) == LOCATION_SHUFFLE_NO_PROGRESSION && itemTable[item.id].advancement == TRUE) {
         return false;
     }
 
-    bool result = Region_CanFill(*location.parentRegion, item);
-    if (location.itemRules.size) {
-        result = result && Ast_Eval_Item(location, item);
+    ItemType type = itemTable[item.id].type;
+    if (type >= BOSS_KEY && type <= SMALL_KEY &&
+        Randomizer_GetDungeonScene(locationTable[location].scene) != item.scene) {
+        return false;
     }
-    return result;
-}
 
-bool Location_CanFill(Location location, Search* search, Item item, bool checkAccess) {
-    return CanFillFast(location, item) && (!checkAccess || Search_LocationAccess(search, location, LINK_AGE_EITHER));
+    return !checkAccess || Search_LocationAccess(search, location, LINK_AGE_EITHER);
 }

@@ -631,6 +631,10 @@ u64 gRandoControlsENGTex[] = {
 #include "assets/textures/title_static/controls_rando_eng.ia8.inc.c"
 };
 
+u64 gRandoLocationShuffleControlsENGTex[] = {
+#include "assets/textures/title_static/controls_location_eng.ia8.inc.c"
+};
+
 u64 gRandoYesENGTex[] = {
 #include "assets/textures/title_static/yes_eng.ia8.inc.c"
 };
@@ -651,8 +655,36 @@ u64 gRandoChestsENGTex[] = {
 #include "assets/textures/title_static/chests_eng.ia8.inc.c"
 };
 
+u64 gRandoSongsENGTex[] = {
+#include "assets/textures/title_static/songs_eng.ia8.inc.c"
+};
+
+u64 gRandoAnyENGTex[] = {
+#include "assets/textures/title_static/any_eng.ia8.inc.c"
+};
+
+u64 gRandoLocationShuffleENGTex[] = {
+#include "assets/textures/title_static/location_shuffle_prompt_eng.ia8.inc.c"
+};
+
+u64 gRandoLocationNoProgressENGTex[] = {
+#include "assets/textures/title_static/no_progression_eng.ia8.inc.c"
+};
+
+u64 gRandoLocationVanillaENGTex[] = {
+#include "assets/textures/title_static/vanilla_eng.ia8.inc.c"
+};
+
 u64 gOptionQuicktextENGTex[] = {
 #include "assets/textures/title_static/quicktext_eng.ia8.inc.c"
+};
+
+u64 gOptionFastPushENGTex[] = {
+#include "assets/textures/title_static/fast_push_eng.ia8.inc.c"
+};
+
+u64 gOptionNaviInterruptionsENGTex[] = {
+#include "assets/textures/title_static/navi_interruptions_eng.ia8.inc.c"
 };
 
 u64 gRandoSeedButtonENGTex[] = {
@@ -671,6 +703,18 @@ u64 gRandoSeedPromptENGTex[] = {
 #include "assets/textures/title_static/seed_prompt_eng.ia8.inc.c"
 };
 
+u64 gRandoWrongVersionENGTex[] = {
+#include "assets/textures/title_static/wrong_version_eng.ia8.inc.c"
+};
+
+u64 gRandoNewerVersionENGTex[] = {
+#include "assets/textures/title_static/newer_version_eng.ia8.inc.c"
+};
+
+u64 gRandoResetPromptENGTex[] = {
+#include "assets/textures/title_static/reset_prompt_eng.ia8.inc.c"
+};
+
 Gfx gFileSelWindow1DL[] = {
 #include "assets/textures/title_static/gFileSelWindow1DL.inc.c"
 };
@@ -684,4 +728,3 @@ Gfx gFileSelWindow3DL[] = {
 };
 
 u8 title_static_zeros_04D2B8[8] = { 0 };
-

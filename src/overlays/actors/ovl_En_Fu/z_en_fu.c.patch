@@ -1,0 +1,116 @@
+diff --git a/src/overlays/actors/ovl_En_Fu/z_en_fu.c b/src/overlays/actors/ovl_En_Fu/z_en_fu.c
+index f97ec6af4..991510765 100644
+--- a/src/overlays/actors/ovl_En_Fu/z_en_fu.c
++++ b/src/overlays/actors/ovl_En_Fu/z_en_fu.c
+@@ -6,6 +6,7 @@
+ 
+ #include "z_en_fu.h"
+ 
++#include "controller.h"
+ #include "gfx.h"
+ #include "gfx_setupdl.h"
+ #include "segmented_address.h"
+@@ -177,9 +178,40 @@ void func_80A1DBA0(EnFu* this, PlayState* play) {
+     }
+ }
+ 
++static void EnFu_FinishTeachSong(EnFu* this, PlayState* play) {
++    Message_CloseTextbox(play);
++    AudioOcarina_SetInstrument(OCARINA_INSTRUMENT_OFF);
++    Randomizer_GiveSongLocation(play, ITEM_SONG_STORMS);
++    SET_EVENTCHKINF(EVENTCHKINF_65);
++    SET_EVENTCHKINF(EVENTCHKINF_5B);
++    play->msgCtx.ocarinaMode = OCARINA_MODE_04;
++    this->actor.flags &= ~ACTOR_FLAG_TALK_OFFER_AUTO_ACCEPTED;
++    this->behaviorFlags &= ~FU_WAIT;
++    Cutscene_SetSkippable(play, false);
++    this->actionFunc = EnFu_WaitAdult;
++}
++
++static bool EnFu_SkipTeachSong(EnFu* this, PlayState* play) {
++    if (gSaveContext.save.randomizer.shuffleSongs != SHUFFLE_SONGS_NONE) {
++        return false;
++    }
++
++    if (Cutscene_PollInstantSkip(play)) {
++        EnFu_FinishTeachSong(this, play);
++
++        return true;
++    }
++
++    return false;
++}
++
+ void func_80A1DBD4(EnFu* this, PlayState* play) {
+     Player* player = GET_PLAYER(play);
+ 
++    if (EnFu_SkipTeachSong(this, play)) {
++        return;
++    }
++
+     if (play->msgCtx.ocarinaMode >= OCARINA_MODE_04) {
+         this->actionFunc = EnFu_WaitAdult;
+         play->msgCtx.ocarinaMode = OCARINA_MODE_04;
+@@ -190,7 +222,7 @@ void func_80A1DBD4(EnFu* this, PlayState* play) {
+         this->actor.flags &= ~ACTOR_FLAG_TALK_OFFER_AUTO_ACCEPTED;
+         play->csCtx.script = SEGMENTED_TO_VIRTUAL(gSongOfStormsCs);
+         gSaveContext.cutsceneTrigger = 1;
+-        Item_Give(play, ITEM_SONG_STORMS);
++        Randomizer_GiveSongLocation(play, ITEM_SONG_STORMS);
+         play->msgCtx.ocarinaMode = OCARINA_MODE_00;
+         SET_EVENTCHKINF(EVENTCHKINF_65);
+     } else if (play->msgCtx.ocarinaMode == OCARINA_MODE_02) {
+@@ -199,15 +231,23 @@ void func_80A1DBD4(EnFu* this, PlayState* play) {
+     } else if (play->msgCtx.ocarinaMode == OCARINA_MODE_01) {
+         player->stateFlags2 |= PLAYER_STATE2_23;
+     }
++
++    if (this->actionFunc != func_80A1DBD4) {
++        Cutscene_SetSkippable(play, false);
++    }
+ }
+ 
+ void EnFu_WaitForPlayback(EnFu* this, PlayState* play) {
+     Player* player = GET_PLAYER(play);
+ 
++    if (EnFu_SkipTeachSong(this, play)) {
++        return;
++    }
++
+     player->stateFlags2 |= PLAYER_STATE2_23;
+     // if dialog state is 7, player has played back the song
+     if (Message_GetState(&play->msgCtx) == TEXT_STATE_SONG_DEMO_DONE) {
+-        Message_StartOcarina(play, OCARINA_ACTION_PLAYBACK_STORMS);
++        Message_StartOcarinaLearn(play, OCARINA_ACTION_PLAYBACK_STORMS);
+         this->actionFunc = func_80A1DBD4;
+     }
+ }
+@@ -215,13 +255,26 @@ void EnFu_WaitForPlayback(EnFu* this, PlayState* play) {
+ void EnFu_TeachSong(EnFu* this, PlayState* play) {
+     Player* player = GET_PLAYER(play);
+ 
++    if (EnFu_SkipTeachSong(this, play)) {
++        return;
++    }
++
++    bool talkSkipped = Cutscene_PollInstantSkip(play);
++
+     player->stateFlags2 |= PLAYER_STATE2_23;
+     // if dialog state is 2, start song demonstration
+-    if (Message_GetState(&play->msgCtx) == TEXT_STATE_CLOSING) {
++    if (talkSkipped || Message_GetState(&play->msgCtx) == TEXT_STATE_CLOSING) {
+         this->behaviorFlags &= ~FU_WAIT;
++
++        if (!Randomizer_SongLocationHasSong(ITEM_SONG_STORMS)) {
++            EnFu_FinishTeachSong(this, play);
++            return;
++        }
++
+         // Ocarina is set to harp here but is immediately overwritten to the grind organ in the message system
+         AudioOcarina_SetInstrument(OCARINA_INSTRUMENT_HARP);
+-        Message_StartOcarina(play, OCARINA_ACTION_TEACH_STORMS);
++        Message_StartOcarinaLearn(play, OCARINA_ACTION_TEACH_STORMS);
++        Cutscene_SetSkippable(play, gSaveContext.save.randomizer.shuffleSongs == SHUFFLE_SONGS_NONE);
+         this->actionFunc = EnFu_WaitForPlayback;
+     }
+ }

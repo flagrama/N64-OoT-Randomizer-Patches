@@ -1,14 +1,156 @@
 diff --git a/src/overlays/actors/ovl_player_actor/z_player.c b/src/overlays/actors/ovl_player_actor/z_player.c
-index b8c908ad2..8ad80d45d 100644
+index 8090425be..3e55e15b9 100644
 --- a/src/overlays/actors/ovl_player_actor/z_player.c
 +++ b/src/overlays/actors/ovl_player_actor/z_player.c
-@@ -11684,6 +11684,13 @@ void Player_UpdateCommon(Player* this, PlayState* play, Input* input) {
+@@ -18,6 +18,7 @@
+ 
+ #include "libc64/qrand.h"
+ #include "libu64/debug.h"
++#include "randomizer_play.h"
+ #include "array_count.h"
+ #include "attributes.h"
+ #include "avoid_ub.h"
+@@ -733,7 +734,7 @@ static GetItemEntry sGetItemTable[] = {
+     // GI_NAYRUS_LOVE
+     GET_ITEM(ITEM_NAYRUS_LOVE, OBJECT_GI_GODDESS, GID_NAYRUS_LOVE, 0xAF, 0x80, CHEST_ANIM_LONG),
+     // GI_BULLET_BAG_30
+-    GET_ITEM(ITEM_BULLET_BAG_30, OBJECT_GI_DEKUPOUCH, GID_BULLET_BAG, 0x07, 0x80, CHEST_ANIM_LONG),
++    GET_ITEM(ITEM_BULLET_BAG_30, OBJECT_GI_DEKUPOUCH, GID_BULLET_BAG, 0xFF, 0x80, CHEST_ANIM_LONG),
+     // GI_BULLET_BAG_40
+     GET_ITEM(ITEM_BULLET_BAG_40, OBJECT_GI_DEKUPOUCH, GID_BULLET_BAG, 0x07, 0x80, CHEST_ANIM_LONG),
+     // GI_DEKU_STICKS_5
+@@ -794,6 +795,30 @@ static GetItemEntry sGetItemTable[] = {
+     GET_ITEM_NONE,
+     // GI_TEXT_0
+     GET_ITEM_NONE,
++    // GI_SONG_MINUET
++    GET_ITEM(ITEM_SONG_MINUET, OBJECT_GI_MELODY, GID_SONG_MINUET, 0x73, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_BOLERO
++    GET_ITEM(ITEM_SONG_BOLERO, OBJECT_GI_MELODY, GID_SONG_BOLERO, 0x74, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_SERENADE
++    GET_ITEM(ITEM_SONG_SERENADE, OBJECT_GI_MELODY, GID_SONG_SERENADE, 0x75, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_REQUIEM
++    GET_ITEM(ITEM_SONG_REQUIEM, OBJECT_GI_MELODY, GID_SONG_REQUIEM, 0x76, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_NOCTURNE
++    GET_ITEM(ITEM_SONG_NOCTURNE, OBJECT_GI_MELODY, GID_SONG_NOCTURNE, 0x77, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_PRELUDE
++    GET_ITEM(ITEM_SONG_PRELUDE, OBJECT_GI_MELODY, GID_SONG_PRELUDE, 0x78, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_LULLABY
++    GET_ITEM(ITEM_SONG_LULLABY, OBJECT_GI_MELODY, GID_SONG_NORMAL, 0xD4, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_EPONA
++    GET_ITEM(ITEM_SONG_EPONA, OBJECT_GI_MELODY, GID_SONG_NORMAL, 0xD2, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_SARIA
++    GET_ITEM(ITEM_SONG_SARIA, OBJECT_GI_MELODY, GID_SONG_NORMAL, 0xD1, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_SUN
++    GET_ITEM(ITEM_SONG_SUN, OBJECT_GI_MELODY, GID_SONG_NORMAL, 0xD3, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_TIME
++    GET_ITEM(ITEM_SONG_TIME, OBJECT_GI_MELODY, GID_SONG_NORMAL, 0xD5, 0x80, CHEST_ANIM_LONG),
++    // GI_SONG_STORMS
++    GET_ITEM(ITEM_SONG_STORMS, OBJECT_GI_MELODY, GID_SONG_NORMAL, 0xD6, 0x80, CHEST_ANIM_LONG),
+ };
+ 
+ #define GET_PLAYER_ANIM(group, type) D_80853914[group * PLAYER_ANIMTYPE_MAX + type]
+@@ -2242,6 +2267,23 @@ void func_808332F4(Player* this, PlayState* play) {
+     this->unk_862 = ABS(giEntry->gi);
+ }
+ 
++bool Player_GetItemModelImpl(const s32 getItemId, s16* objectId, s16* drawId) {
++    if (getItemId == GI_NONE) {
++        return false;
++    }
++
++    const GetItemEntry* giEntry = &sGetItemTable[getItemId - 1];
++
++    if (giEntry->objectId == OBJECT_INVALID) {
++        return false;
++    }
++
++    *objectId = giEntry->objectId;
++    *drawId = ABS(giEntry->gi) - 1;
++
++    return true;
++}
++
+ /**
+  * Get the appropriate Idle animation based on current `modelAnimType`.
+  * This is the default idle animation.
+@@ -7340,17 +7382,27 @@ s32 Player_ActionHandler_2(Player* this, PlayState* play) {
+             if (this->getItemId < GI_MAX) {
+                 GetItemEntry* giEntry = &sGetItemTable[this->getItemId - 1];
+ 
+-#if DEBUG_FEATURES
+-                if ((interactedActor != &this->actor) && !iREG(67)) {
++                if ((interactedActor != &this->actor) && !DEBUG_iREG_67) {
+                     interactedActor->parent = &this->actor;
+                 }
++#if DEBUG_FEATURES
+                 iREG(67) = false;
+-#else
+-                interactedActor->parent = &this->actor;
+ #endif
+ 
++                // Link is his own giver for a deferred randomizer item
++                if (interactedActor == &this->actor) {
++                    Randomizer_PopDeferredItem();
++
++                    // Same rule as a chest's contents
++                    if (((Item_CheckObtainability(giEntry->itemId) == ITEM_NONE) && (giEntry->field & 0x40)) ||
++                        ((Item_CheckObtainability(giEntry->itemId) != ITEM_NONE) && (giEntry->field & 0x20))) {
++                        this->getItemId = GI_RUPEE_BLUE;
++                        giEntry = &sGetItemTable[GI_RUPEE_BLUE - 1];
++                    }
++                }
++
+                 if ((Item_CheckObtainability(giEntry->itemId) == ITEM_NONE) ||
+-                    (play->sceneId == SCENE_BOMBCHU_BOWLING_ALLEY)) {
++                    (play->sceneId == SCENE_BOMBCHU_BOWLING_ALLEY) || (interactedActor == &this->actor)) {
+                     Player_DetachHeldActor(play, this);
+                     func_8083AE40(this, giEntry->objectId);
+ 
+@@ -11678,11 +11730,50 @@ static f32 sFloorConveyorSpeeds[CONVEYOR_SPEED_MAX - 1] = {
+     3.0f, // CONVEYOR_SPEED_FAST
+ };
+ 
++// Hands Link the next deferred randomizer item
++static void Player_OfferDeferredItem(Player* this, PlayState* play) {
++    GetItemID getItemId = Randomizer_PeekDeferredItem();
++
++    if ((getItemId == GI_NONE) || Play_InCsMode(play) || (play->transitionTrigger != TRANS_TRIGGER_OFF) ||
++        (play->transitionMode != TRANS_MODE_OFF) || !Actor_OfferGetItem(&this->actor, play, getItemId, 1.0f, 1.0f)) {
++        return;
++    }
++
++    if (getItemId != GI_ICE_TRAP) {
++        // No carry offer made this frame can replace Link's own
++        this->getItemDirection = 0x8000;
++        return;
++    }
++
++    // An ice trap's get item entry is empty, so the offer can't be taken
++    this->interactRangeActor = NULL;
++    this->getItemDirection = 0x6000;
++
++    if (this->actor.bgCheckFlags & BGCHECKFLAG_GROUND) {
++        Randomizer_PopDeferredItem();
++        this->actor.colChkInfo.damage = 0;
++        func_80837C0C(play, this, PLAYER_HIT_RESPONSE_FROZEN, 0.0f, 0.0f, 0, 20);
++    }
++}
++
+ void Player_UpdateCommon(Player* this, PlayState* play, Input* input) {
+     STACK_PAD(s32);
  
      sControlInput = input;
  
 +#if DEBUG_FEATURES
-+    // Press L to levitate
-+    if (CHECK_BTN_ALL(input->cur.button, BTN_L)) {
++    // Press L to levitate. D-pad up without L turns this off and on, for when L is needed for something else.
++    static s32 sLevitateOff;
++
++    if (!CHECK_BTN_ALL(input->cur.button, BTN_L) && CHECK_BTN_ALL(input->press.button, BTN_DUP)) {
++        sLevitateOff ^= 1;
++    }
++
++    if (CHECK_BTN_ALL(input->cur.button, BTN_L) && !sLevitateOff) {
 +        this->actor.velocity.y = 6.34375f;
 +    }
 +#endif
@@ -16,12 +158,31 @@ index b8c908ad2..8ad80d45d 100644
      if (this->unk_A86 < 0) {
          this->unk_A86++;
          if (this->unk_A86 == 0) {
-@@ -13716,7 +13723,7 @@ s32 func_8084DFF4(PlayState* play, Player* this) {
+@@ -12009,6 +12100,7 @@ void Player_UpdateCommon(Player* this, PlayState* play, Input* input) {
+         if (!(this->stateFlags1 & PLAYER_STATE1_CARRYING_ACTOR)) {
+             this->interactRangeActor = NULL;
+             this->getItemDirection = 0x6000;
++            Player_OfferDeferredItem(this, play);
+         }
+ 
+         if (this->actor.parent == NULL) {
+@@ -12990,7 +13082,8 @@ void Player_Action_8084C5F8(Player* this, PlayState* play) {
+ 
+     interruptResult = Player_TryActionInterrupt(play, this, &this->skelAnime, 4.0f);
+ 
+-    if (interruptResult == PLAYER_INTERRUPT_NEW_ACTION) {
++    if (interruptResult == PLAYER_INTERRUPT_NEW_ACTION &&
++        (!gSaveContext.save.randomizer.generated || this->unk_6AD < 3)) {
+         this->stateFlags1 &= ~PLAYER_STATE1_21;
+         return;
+     }
+@@ -13715,7 +13808,8 @@ s32 func_8084DFF4(PlayState* play, Player* this) {
          }
      } else {
          if (Message_GetState(&play->msgCtx) == TEXT_STATE_CLOSING) {
 -            if (this->getItemId == GI_SILVER_GAUNTLETS) {
-+            if (play->sceneId == SCENE_DESERT_COLOSSUS && Flags_GetTreasure(play, 0x0B) && !GET_EVENTCHKINF(EVENTCHKINF_95)) {
++            if (play->sceneId == SCENE_DESERT_COLOSSUS && Flags_GetTreasure(play, 0x0B) &&
++                !GET_EVENTCHKINF(EVENTCHKINF_95)) {
                  play->nextEntranceIndex = ENTR_DESERT_COLOSSUS_0;
                  play->transitionTrigger = TRANS_TRIGGER_START;
                  gSaveContext.nextCutsceneIndex = CS_INDEX_1;

@@ -1,0 +1,58 @@
+diff --git a/src/overlays/gamestates/ovl_select/z_select.c b/src/overlays/gamestates/ovl_select/z_select.c
+index 6d55c0774..44599ca81 100644
+--- a/src/overlays/gamestates/ovl_select/z_select.c
++++ b/src/overlays/gamestates/ovl_select/z_select.c
+@@ -81,25 +81,25 @@ void func_80800B08_unknown(UNUSED MapSelectState* this, UNUSED s32 arg1) {
+ #endif
+ 
+ static MapSelectEntry sMapSelectEntries[] = {
+-    { " 1:SPOT00", MapSelect_LoadGame, ENTR_HYRULE_FIELD_0 },
+-    { " 2:SPOT01", MapSelect_LoadGame, ENTR_KAKARIKO_VILLAGE_0 },
+-    { " 3:SPOT02", MapSelect_LoadGame, ENTR_GRAVEYARD_0 },
+-    { " 4:SPOT03", MapSelect_LoadGame, ENTR_ZORAS_RIVER_0 },
+-    { " 5:SPOT04", MapSelect_LoadGame, ENTR_KOKIRI_FOREST_0 },
+-    { " 6:SPOT05", MapSelect_LoadGame, ENTR_SACRED_FOREST_MEADOW_0 },
+-    { " 7:SPOT06", MapSelect_LoadGame, ENTR_LAKE_HYLIA_0 },
+-    { " 8:SPOT07", MapSelect_LoadGame, ENTR_ZORAS_DOMAIN_0 },
+-    { " 9:SPOT08", MapSelect_LoadGame, ENTR_ZORAS_FOUNTAIN_0 },
+-    { "10:SPOT09", MapSelect_LoadGame, ENTR_GERUDO_VALLEY_0 },
+-    { "11:SPOT10", MapSelect_LoadGame, ENTR_LOST_WOODS_0 },
+-    { "12:SPOT11", MapSelect_LoadGame, ENTR_DESERT_COLOSSUS_0 },
+-    { "13:SPOT12", MapSelect_LoadGame, ENTR_GERUDOS_FORTRESS_0 },
+-    { "14:SPOT13", MapSelect_LoadGame, ENTR_HAUNTED_WASTELAND_0 },
+-    { "15:SPOT15", MapSelect_LoadGame, ENTR_HYRULE_CASTLE_0 },
+-    { "16:SPOT16", MapSelect_LoadGame, ENTR_DEATH_MOUNTAIN_TRAIL_0 },
+-    { "17:SPOT17", MapSelect_LoadGame, ENTR_DEATH_MOUNTAIN_CRATER_0 },
+-    { "18:SPOT18", MapSelect_LoadGame, ENTR_GORON_CITY_0 },
+-    { "19:SPOT20", MapSelect_LoadGame, ENTR_LON_LON_RANCH_0 },
++    { " 1:SPOT00 (Hyrule Field)", MapSelect_LoadGame, ENTR_HYRULE_FIELD_0 },
++    { " 2:SPOT01 (Kakariko Village)", MapSelect_LoadGame, ENTR_KAKARIKO_VILLAGE_0 },
++    { " 3:SPOT02 (Graveyard)", MapSelect_LoadGame, ENTR_GRAVEYARD_0 },
++    { " 4:SPOT03 (Zora's River)", MapSelect_LoadGame, ENTR_ZORAS_RIVER_0 },
++    { " 5:SPOT04 (Kokiri Forest)", MapSelect_LoadGame, ENTR_KOKIRI_FOREST_0 },
++    { " 6:SPOT05 (Sacred Forest Meadow)", MapSelect_LoadGame, ENTR_SACRED_FOREST_MEADOW_0 },
++    { " 7:SPOT06 (Lake Hylia)", MapSelect_LoadGame, ENTR_LAKE_HYLIA_0 },
++    { " 8:SPOT07 (Zora's Domain)", MapSelect_LoadGame, ENTR_ZORAS_DOMAIN_0 },
++    { " 9:SPOT08 (Zora's Fountain)", MapSelect_LoadGame, ENTR_ZORAS_FOUNTAIN_0 },
++    { "10:SPOT09 (Gerudo Valley)", MapSelect_LoadGame, ENTR_GERUDO_VALLEY_0 },
++    { "11:SPOT10 (Lost Woods)", MapSelect_LoadGame, ENTR_LOST_WOODS_0 },
++    { "12:SPOT11 (Desert Colossus)", MapSelect_LoadGame, ENTR_DESERT_COLOSSUS_0 },
++    { "13:SPOT12 (Gerudo's Fortress)", MapSelect_LoadGame, ENTR_GERUDOS_FORTRESS_0 },
++    { "14:SPOT13 (Haunted Wasteland)", MapSelect_LoadGame, ENTR_HAUNTED_WASTELAND_0 },
++    { "15:SPOT15 (Hyrule Castle)", MapSelect_LoadGame, ENTR_HYRULE_CASTLE_0 },
++    { "16:SPOT16 (Death Mountain Trail)", MapSelect_LoadGame, ENTR_DEATH_MOUNTAIN_TRAIL_0 },
++    { "17:SPOT17 (Death Mountain Crater)", MapSelect_LoadGame, ENTR_DEATH_MOUNTAIN_CRATER_0 },
++    { "18:SPOT18 (Goron City)", MapSelect_LoadGame, ENTR_GORON_CITY_0 },
++    { "19:SPOT20 (Lon Lon Ranch)", MapSelect_LoadGame, ENTR_LON_LON_RANCH_0 },
+     { "20:" T(GFXP_HIRAGANA "ﾄｷﾉﾏ", "Chamber of Time"), MapSelect_LoadGame, ENTR_TEMPLE_OF_TIME_0 },
+     { "21:" T(GFXP_HIRAGANA "ｹﾝｼﾞｬﾉﾏ", "Chamber of the Sages"), MapSelect_LoadGame, ENTR_CHAMBER_OF_THE_SAGES_0 },
+     { "22:" T(GFXP_HIRAGANA "ｼｬﾃｷｼﾞｮｳ", "Target Range"), MapSelect_LoadGame, ENTR_SHOOTING_GALLERY_0 },
+@@ -502,7 +502,7 @@ void MapSelect_PrintMenu(MapSelectState* this, GfxPrint* printer) {
+     GfxPrint_SetColor(printer, 255, 255, 255, 255);
+ 
+     for (i = 0; i < 20; i++) {
+-        GfxPrint_SetPos(printer, 9, i + 4);
++        GfxPrint_SetPos(printer, 6, i + 4);
+ 
+         scene = (this->topDisplayedEntry + i + this->count) % this->count;
+         if (scene == this->currentEntry) {

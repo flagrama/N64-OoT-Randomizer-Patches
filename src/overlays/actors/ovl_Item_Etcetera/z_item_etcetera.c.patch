@@ -1,0 +1,43 @@
+diff --git a/src/overlays/actors/ovl_Item_Etcetera/z_item_etcetera.c b/src/overlays/actors/ovl_Item_Etcetera/z_item_etcetera.c
+index 511f8a592..af033e46d 100644
+--- a/src/overlays/actors/ovl_Item_Etcetera/z_item_etcetera.c
++++ b/src/overlays/actors/ovl_Item_Etcetera/z_item_etcetera.c
+@@ -13,6 +13,8 @@
+ #include "draw.h"
+ #include "effect.h"
+ #include "play_state.h"
++#include "player.h"
++#include "randomizer_play.h"
+ #include "save.h"
+ #include "stack_pad.h"
+ 
+@@ -108,14 +110,27 @@ void ItemEtcetera_Init(Actor* thisx, PlayState* play) {
+ 
+     type = PARAMS_GET_U(this->actor.params, 0, 8);
+     PRINTF("no = %d\n", type);
+-    objectSlot = Object_GetSlot(&play->objectCtx, sObjectIds[type]);
++    s16 objectId = sObjectIds[type];
++    s16 giDrawId = sDrawItemIndices[type];
++
++    if (type == ITEM_ETC_HEART_PIECE_CHEST_GAME && gSaveContext.save.randomizer.shuffleChests) {
++        const GetItemID getItemId =
++            Randomizer_GetLocationItem(CHEST_LOCATION, play->sceneId, PARAMS_GET_U(this->actor.params, 8, 5));
++
++        // An ice trap has no model, so it keeps the vanilla one as its disguise
++        if (Player_GetItemModel(getItemId, &objectId, &giDrawId) && Object_GetSlot(&play->objectCtx, objectId) < 0) {
++            Object_SpawnTemporary(&play->objectCtx, objectId);
++        }
++    }
++
++    objectSlot = Object_GetSlot(&play->objectCtx, objectId);
+     PRINTF("bank_ID = %d\n", objectSlot);
+     if (objectSlot < 0) {
+         ASSERT(0, "0", "../z_item_etcetera.c", 241);
+     } else {
+         this->requiredObjectSlot = objectSlot;
+     }
+-    this->giDrawId = sDrawItemIndices[type];
++    this->giDrawId = giDrawId;
+     this->getItemId = sGetItemIds[type];
+     this->futureActionFunc = func_80B85824;
+     this->drawFunc = ItemEtcetera_Draw;

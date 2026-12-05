@@ -1,0 +1,45 @@
+diff --git a/src/makerom/rom_header.h b/src/makerom/rom_header.h
+index 65cfc89da..945bb56f0 100644
+--- a/src/makerom/rom_header.h
++++ b/src/makerom/rom_header.h
+@@ -17,6 +17,17 @@
+ #define REGION_CODE_GATEWAY  "G"
+ #define REGION_CODE_LODGENET "L"
+ 
++/* Homebrew header recommended controller config  */
++#define CONTROLLER_TYPE_RUMBLE 0x01
++#define CONTROLLER_TYPE_NONE   0xFF
++
++/* Homebrew header save types */
++#define SAVE_TYPE_SRAM_256K 3
++
++/* Homebrew header expansion pak use */
++#define EXPANSION_PAK_UNUSED      1
++#define EXPANSION_PAK_RECOMMENDED 2
++
+ /**
+  * Magic value to determine if the ROM is byteswapped.
+  *
+@@ -95,6 +106,13 @@
+         .fill 20 - (. - _name_start), 1, 0x20;                     \
+     .endif
+ 
++/** Homebrew header: controllers and accessories */
++#define CONTROLLERS(port1, port2, port3, port4) \
++    .byte CONTROLLER_TYPE_##port1;              \
++    .byte CONTROLLER_TYPE_##port2;              \
++    .byte CONTROLLER_TYPE_##port3;              \
++    .byte CONTROLLER_TYPE_##port4
++
+ /**
+  * Identifies the storage medium the program intends to use.
+  *
+@@ -142,4 +160,8 @@
+ #define GAME_REVISION(num) \
+     .byte (num)
+ 
++/** Homebrew header: save type and expansion pak, takes place of game revision */
++#define SAVE_TYPE(type, pak) \
++    .byte (SAVE_TYPE_##type << 4) | (EXPANSION_PAK_##pak << 2)
++
+ #endif

@@ -1,0 +1,29 @@
+diff --git a/src/overlays/actors/ovl_En_Zl3/z_en_zl3.c b/src/overlays/actors/ovl_En_Zl3/z_en_zl3.c
+index 5bced4d84..a0e466bdc 100644
+--- a/src/overlays/actors/ovl_En_Zl3/z_en_zl3.c
++++ b/src/overlays/actors/ovl_En_Zl3/z_en_zl3.c
+@@ -921,6 +921,24 @@ void func_80B553B4(EnZl3* this, s32 arg1) {
+ }
+ 
+ void func_80B553E8(EnZl3* this, PlayState* play) {
++    // A skip arrives without the states that free Zelda from the crystal and stand her up
++    if (Cutscene_SkipFadedOut(play)) {
++        if (this->actor.child != NULL) {
++            Actor_Kill(this->actor.child);
++            this->actor.child = NULL;
++        }
++
++        if (Audio_GetActiveSeqId(SEQ_PLAYER_BGM_MAIN) != NA_BGM_ESCAPE) {
++            func_80B53468();
++        }
++
++        func_80B54E14(this, &gZelda2Anime2Anim_009FBC, 0, 0.0f, 0);
++        // This frame's pose was already taken from the old animation
++        EnZl3_UpdateSkelAnime(this);
++        EnZl3_setEyeIndex(this, 0);
++        EnZl3_setMouthIndex(this, 0);
++    }
++
+     func_80B59AD0(this, play);
+ }
+ 

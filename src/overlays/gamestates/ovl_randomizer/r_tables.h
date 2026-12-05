@@ -1,9 +1,12 @@
 #ifndef R_RANDOMIZER_LOCATION_TABLE_H
 #define R_RANDOMIZER_LOCATION_TABLE_H 1
+
 #include "randomizer.h"
 
-#include "r_ast.h"
 #include "item.h"
+#include "randomizer_play.h"
+#include "scene.h"
+#include "ultra64.h"
 
 typedef struct LocationTableRow {
     RegionEnum regionKey;
@@ -12,10 +15,9 @@ typedef struct LocationTableRow {
     SceneID scene;
     u8 flag;
     ItemID vanillaItem;
-    Ast accessRule[MAX_AST_EVENTS];
 } LocationTableRow;
 
-extern LocationTableRow locationTable[178];
+extern LocationTableRow locationTable[LOCATION_TABLE_COUNT];
 
 typedef struct ItemTableRow {
     GetItemID id;
@@ -27,19 +29,16 @@ typedef struct ItemTableRow {
 
 extern ItemTableRow itemTable[ITEM_NONE];
 
-typedef struct RegionTableRow {
-    const char* name;
-    SceneID dungeon;
-} RegionTableRow;
-
-extern RegionTableRow regionTable[REGION_MAX];
-
 typedef struct ExitTableRow {
-    RegionEnum regionKey;
-    const char* name;
-    Ast accessRule[MAX_AST_EVENTS];
+    u8 regionKey;
+    u8 connectedRegion;
 } ExitTableRow;
 
-extern ExitTableRow exitTable[126];
+extern ExitTableRow exitTable[EXIT_TABLE_COUNT];
+extern u8 exitsByRegion[EXIT_TABLE_COUNT];
+extern u8 regionFirstExit[REGION_MAX + 1];
+extern u8 locationsByRegion[LOCATION_TABLE_COUNT];
+
+void Tables_BuildIndexes(void);
 
 #endif

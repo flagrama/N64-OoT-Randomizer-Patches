@@ -1,5 +1,5 @@
 diff --git a/spec/spec b/spec/spec
-index d526bef51..ea22e2681 100644
+index d526bef51..c9c5e3406 100644
 --- a/spec/spec
 +++ b/spec/spec
 @@ -113,6 +113,7 @@ beginseg
@@ -10,7 +10,21 @@ index d526bef51..ea22e2681 100644
      include "$(BUILD_DIR)/src/gcc_fix/missing_gcc_functions.o"
  #endif
  
-@@ -515,6 +516,7 @@ beginseg
+@@ -435,6 +436,13 @@ beginseg
+     number 10
+ endseg
+ 
++beginseg
++    name "file_select_font_static"
++    compress
++    romalign 0x1000
++    include "$(BUILD_DIR)/assets/textures/file_select_font_static/file_select_font_static.o"
++endseg
++
+ #if OOT_NTSC && OOT_VERSION >= NTSC_1_2
+ beginseg
+     name "jpn_message_data_static"
+@@ -515,6 +523,7 @@ beginseg
  #if PLATFORM_IQUE
      include "*$(BUILD_DIR)/code_bss_1.o"
  #endif
@@ -18,16 +32,25 @@ index d526bef51..ea22e2681 100644
      include "$(BUILD_DIR)/src/code/z_en_a_keep.o"
      include "$(BUILD_DIR)/src/code/z_en_item00.o"
      include "$(BUILD_DIR)/src/code/z_eff_blure.o"
-@@ -629,6 +631,8 @@ beginseg
-     include "$(BUILD_DIR)/src/code/graph.o"
-     include "$(BUILD_DIR)/src/code/gfxalloc.o"
-     include "$(BUILD_DIR)/src/code/listalloc.o"
-+    include "$(BUILD_DIR)/src/code/vector.o"
-+    include "$(BUILD_DIR)/src/code/hashtable.o"
-     include "$(BUILD_DIR)/src/code/main.o"
-     include "$(BUILD_DIR)/src/code/padmgr.o"
-     include "$(BUILD_DIR)/src/code/sched.o"
-@@ -783,12 +787,14 @@ beginseg
+@@ -608,7 +617,7 @@ beginseg
+     include "$(BUILD_DIR)/src/code/z_fbdemo_circle.o"
+     include "$(BUILD_DIR)/src/code/z_fbdemo_fade.o"
+     include "$(BUILD_DIR)/src/code/shrink_window.o"
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_CAMERA
+     include "$(BUILD_DIR)/src/code/db_camera.o"
+ #endif
+     include "$(BUILD_DIR)/src/code/z_cutscene_spline.o"
+@@ -662,7 +671,7 @@ beginseg
+     include "$(BUILD_DIR)/src/code/fault_gc_drawer.o"
+ #endif
+     include "$(BUILD_DIR)/src/code/kanji_tex.o"
+-#if DEBUG_FEATURES
++#if DEBUG_FEATURES_UCODE_DISAS
+     include "$(BUILD_DIR)/src/code/ucode_disas.o"
+ #endif
+ 
+@@ -783,12 +792,14 @@ beginseg
      include "$(BUILD_DIR)/src/libc/fmodf.o"
      include "$(BUILD_DIR)/src/libc/memset.o"
      include "$(BUILD_DIR)/src/libc/memmove.o"

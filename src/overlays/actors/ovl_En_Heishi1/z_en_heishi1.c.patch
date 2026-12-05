@@ -1,0 +1,28 @@
+diff --git a/src/overlays/actors/ovl_En_Heishi1/z_en_heishi1.c b/src/overlays/actors/ovl_En_Heishi1/z_en_heishi1.c
+index 5b8b49e67..68566b0a6 100644
+--- a/src/overlays/actors/ovl_En_Heishi1/z_en_heishi1.c
++++ b/src/overlays/actors/ovl_En_Heishi1/z_en_heishi1.c
+@@ -136,16 +136,19 @@ void EnHeishi1_Init(Actor* thisx, PlayState* play2) {
+         }
+     }
+ 
++    // When randomized the courtyard stays open after Zelda flees until Link has met her
++    bool courtyardClosed =
++        GET_EVENTCHKINF(EVENTCHKINF_ZELDA_FLED_CASTLE) &&
++        (!gSaveContext.save.randomizer.generated || GET_EVENTCHKINF(EVENTCHKINF_OBTAINED_ZELDAS_LETTER));
++
+     if (this->type != 5) {
+-        if (((gSaveContext.save.dayTime < CLOCK_TIME(17, 18) - 1) || IS_DAY) &&
+-            !GET_EVENTCHKINF(EVENTCHKINF_ZELDA_FLED_CASTLE)) {
++        if (((gSaveContext.save.dayTime < CLOCK_TIME(17, 18) - 1) || IS_DAY) && !courtyardClosed) {
+             this->actionFunc = EnHeishi1_SetupWalk;
+         } else {
+             Actor_Kill(&this->actor);
+         }
+     } else {
+-        if ((gSaveContext.save.dayTime > CLOCK_TIME(17, 18) - 1) || !IS_DAY ||
+-            GET_EVENTCHKINF(EVENTCHKINF_ZELDA_FLED_CASTLE)) {
++        if ((gSaveContext.save.dayTime > CLOCK_TIME(17, 18) - 1) || !IS_DAY || courtyardClosed) {
+             this->actionFunc = EnHeishi1_SetupWaitNight;
+         } else {
+             Actor_Kill(&this->actor);

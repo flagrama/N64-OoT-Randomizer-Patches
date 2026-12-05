@@ -1,6 +1,7 @@
 #ifndef RANDOMIZER_STATE_H
 #define RANDOMIZER_STATE_H
 
+#include "ultra64.h"
 #include "game.h"
 #include "sram.h"
 #include "view.h"

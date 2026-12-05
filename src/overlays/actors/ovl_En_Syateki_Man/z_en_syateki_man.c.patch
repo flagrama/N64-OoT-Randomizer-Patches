@@ -1,0 +1,13 @@
+diff --git a/src/overlays/actors/ovl_En_Syateki_Man/z_en_syateki_man.c b/src/overlays/actors/ovl_En_Syateki_Man/z_en_syateki_man.c
+index 2af050498..d4a12bea0 100644
+--- a/src/overlays/actors/ovl_En_Syateki_Man/z_en_syateki_man.c
++++ b/src/overlays/actors/ovl_En_Syateki_Man/z_en_syateki_man.c
+@@ -363,6 +363,8 @@ void EnSyatekiMan_EndGame(EnSyatekiMan* this, PlayState* play) {
+                                    CUR_UPG_VALUE(UPG_BULLET_BAG));
+                             if (CUR_UPG_VALUE(UPG_BULLET_BAG) == 1) {
+                                 this->getItemId = GI_BULLET_BAG_40;
++                            } else if (gSaveContext.save.randomizer.generated && CUR_UPG_VALUE(UPG_BULLET_BAG) == 0) {
++                                this->getItemId = GI_BULLET_BAG_30;
+                             } else {
+                                 this->getItemId = GI_BULLET_BAG_50;
+                             }

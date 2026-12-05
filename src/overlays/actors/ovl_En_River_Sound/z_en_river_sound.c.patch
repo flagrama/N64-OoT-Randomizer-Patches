@@ -1,0 +1,22 @@
+diff --git a/src/overlays/actors/ovl_En_River_Sound/z_en_river_sound.c b/src/overlays/actors/ovl_En_River_Sound/z_en_river_sound.c
+index 1b1d066b0..011de4361 100644
+--- a/src/overlays/actors/ovl_En_River_Sound/z_en_river_sound.c
++++ b/src/overlays/actors/ovl_En_River_Sound/z_en_river_sound.c
+@@ -13,6 +13,7 @@
+ #include "audio.h"
+ #include "play_state.h"
+ #include "player.h"
++#include "randomizer_play.h"
+ #include "save.h"
+ 
+ #define FLAGS (ACTOR_FLAG_UPDATE_CULLING_DISABLED | ACTOR_FLAG_DRAW_CULLING_DISABLED)
+@@ -49,7 +50,8 @@ void EnRiverSound_Init(Actor* thisx, PlayState* play) {
+         Audio_PlayNatureAmbienceSequence(NATURE_ID_KOKIRI_REGION);
+         Actor_Kill(&this->actor);
+     } else if (this->actor.params == RS_LOST_WOODS_SARIAS_SONG) {
+-        if (!CHECK_QUEST_ITEM(QUEST_SONG_LULLABY) || CHECK_QUEST_ITEM(QUEST_SONG_SARIA)) {
++        if (!Randomizer_IsSongLocationCollected(ITEM_SONG_LULLABY) ||
++            Randomizer_IsSongLocationCollected(ITEM_SONG_SARIA)) {
+             Actor_Kill(&this->actor);
+         }
+     }

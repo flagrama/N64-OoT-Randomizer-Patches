@@ -1,0 +1,12 @@
+diff --git a/include/segment_symbols.h b/include/segment_symbols.h
+index d036e7cec..b053e1bd0 100644
+--- a/include/segment_symbols.h
++++ b/include/segment_symbols.h
+@@ -59,6 +59,7 @@ DECLARE_ROM_SEGMENT(do_action_static)
+ DECLARE_ROM_SEGMENT(message_static)
+ DECLARE_ROM_SEGMENT(message_texture_static)
+ DECLARE_ROM_SEGMENT(nes_font_static)
++DECLARE_ROM_SEGMENT(file_select_font_static)
+ 
+ #if OOT_NTSC
+ DECLARE_SEGMENT(jpn_message_data_static)

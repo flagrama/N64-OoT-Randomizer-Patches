@@ -1,0 +1,37 @@
+diff --git a/src/code/z_player_call.c b/src/code/z_player_call.c
+index 5838188ab..282ce9e6e 100644
+--- a/src/code/z_player_call.c
++++ b/src/code/z_player_call.c
+@@ -15,6 +15,7 @@ void (*sPlayerCallInitFunc)(Actor* thisx, PlayState* play);
+ void (*sPlayerCallDestroyFunc)(Actor* thisx, PlayState* play);
+ void (*sPlayerCallUpdateFunc)(Actor* thisx, PlayState* play);
+ void (*sPlayerCallDrawFunc)(Actor* thisx, PlayState* play);
++bool (*sPlayerCallGetItemModelFunc)(s32 getItemId, s16* objectId, s16* drawId);
+ 
+ void PlayerCall_Init(Actor* thisx, PlayState* play);
+ void PlayerCall_Destroy(Actor* thisx, PlayState* play);
+@@ -25,6 +26,7 @@ void Player_Init(Actor* thisx, PlayState* play);
+ void Player_Destroy(Actor* thisx, PlayState* play);
+ void Player_Update(Actor* thisx, PlayState* play);
+ void Player_Draw(Actor* thisx, PlayState* play);
++bool Player_GetItemModelImpl(s32 getItemId, s16* objectId, s16* drawId);
+ 
+ ActorProfile Player_Profile = {
+     /**/ ACTOR_PLAYER,
+@@ -43,6 +45,7 @@ void PlayerCall_InitFuncPtrs(void) {
+     sPlayerCallDestroyFunc = KaleidoManager_GetRamAddr(Player_Destroy);
+     sPlayerCallUpdateFunc = KaleidoManager_GetRamAddr(Player_Update);
+     sPlayerCallDrawFunc = KaleidoManager_GetRamAddr(Player_Draw);
++    sPlayerCallGetItemModelFunc = KaleidoManager_GetRamAddr(Player_GetItemModelImpl);
+ }
+ 
+ void PlayerCall_Init(Actor* thisx, PlayState* play) {
+@@ -65,3 +68,8 @@ void PlayerCall_Draw(Actor* thisx, PlayState* play) {
+     KaleidoScopeCall_LoadPlayer();
+     sPlayerCallDrawFunc(thisx, play);
+ }
++
++bool Player_GetItemModel(const s32 getItemId, s16* objectId, s16* drawId) {
++    KaleidoScopeCall_LoadPlayer();
++    return sPlayerCallGetItemModelFunc(getItemId, objectId, drawId);
++}

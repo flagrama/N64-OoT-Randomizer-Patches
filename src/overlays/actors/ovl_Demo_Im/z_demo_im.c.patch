@@ -1,0 +1,23 @@
+diff --git a/src/overlays/actors/ovl_Demo_Im/z_demo_im.c b/src/overlays/actors/ovl_Demo_Im/z_demo_im.c
+index e257735b1..6400a93b8 100644
+--- a/src/overlays/actors/ovl_Demo_Im/z_demo_im.c
++++ b/src/overlays/actors/ovl_Demo_Im/z_demo_im.c
+@@ -937,7 +937,7 @@ void func_80986C30(DemoIm* this, PlayState* play) {
+         play->csCtx.script = SEGMENTED_TO_VIRTUAL(gZeldasCourtyardLullabyCs);
+         gSaveContext.cutsceneTrigger = 1;
+         SET_EVENTCHKINF(EVENTCHKINF_59);
+-        Item_Give(play, ITEM_SONG_LULLABY);
++        Randomizer_GiveSongLocation(play, ITEM_SONG_LULLABY);
+         func_80985F54(this);
+     }
+ }
+@@ -967,7 +967,8 @@ void func_80986D40(DemoIm* this, PlayState* play) {
+     }
+ #endif
+ 
+-    if (GET_EVENTCHKINF(EVENTCHKINF_ZELDA_FLED_CASTLE)) {
++    if (GET_EVENTCHKINF(EVENTCHKINF_ZELDA_FLED_CASTLE) &&
++        (!gSaveContext.save.randomizer.generated || GET_EVENTCHKINF(EVENTCHKINF_OBTAINED_ZELDAS_LETTER))) {
+         Actor_Kill(&this->actor);
+     } else if (!GET_EVENTCHKINF(EVENTCHKINF_59)) {
+         this->action = 23;

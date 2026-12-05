@@ -1,12 +1,13 @@
 diff --git a/spec/overlays.inc b/spec/overlays.inc
-index d368b96a0..8064ac256 100644
+index d368b96a0..493a7a0fc 100644
 --- a/spec/overlays.inc
 +++ b/spec/overlays.inc
-@@ -25,11 +25,31 @@ beginseg
+@@ -25,11 +25,29 @@ beginseg
      compress
      flags OVERLAY
      include "$(BUILD_DIR)/src/overlays/gamestates/ovl_file_choose/z_file_nameset_data.o"
-+    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_file_choose/z_file_randomizer.o"
++    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_file_choose/r_file_randomizer.o"
++    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_file_choose/r_file_location_menu.o"
      include "$(BUILD_DIR)/src/overlays/gamestates/ovl_file_choose/z_file_copy_erase.o"
      include "$(BUILD_DIR)/src/overlays/gamestates/ovl_file_choose/z_file_nameset.o"
      include "$(BUILD_DIR)/src/overlays/gamestates/ovl_file_choose/z_file_choose.o"
@@ -16,14 +17,11 @@ index d368b96a0..8064ac256 100644
 +    name "ovl_randomizer"
 +    compress
 +    flags OVERLAY
-+    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_ast.o"
++    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_rules.o"
 +    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_fill.o"
-+    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_entrance.o"
 +    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_graph.o"
 +    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_item.o"
-+    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_item_info.o"
 +    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_location.o"
-+    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_region.o"
 +    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_search.o"
 +    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_state.o"
 +    include "$(BUILD_DIR)/src/overlays/gamestates/ovl_randomizer/r_tables.o"
@@ -34,7 +32,7 @@ index d368b96a0..8064ac256 100644
  beginseg
      name "ovl_kaleido_scope"
      compress
-@@ -39,6 +59,7 @@ beginseg
+@@ -39,6 +57,7 @@ beginseg
      include "$(BUILD_DIR)/src/overlays/misc/ovl_kaleido_scope/z_kaleido_equipment.o"
      include "$(BUILD_DIR)/src/overlays/misc/ovl_kaleido_scope/z_kaleido_item.o"
      include "$(BUILD_DIR)/src/overlays/misc/ovl_kaleido_scope/z_kaleido_map.o"

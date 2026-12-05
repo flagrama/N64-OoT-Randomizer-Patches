@@ -1,0 +1,25 @@
+diff --git a/src/code/z_elf_message.c b/src/code/z_elf_message.c
+index 9eef37ef6..0e8cf285f 100644
+--- a/src/code/z_elf_message.c
++++ b/src/code/z_elf_message.c
+@@ -192,12 +192,20 @@ u16 QuestHint_GetSariaTextId(PlayState* play) {
+         sariaQuestHints = sAdultSariaQuestHints;
+     }
+ 
++    if (gSaveContext.save.randomizer.generated) {
++        // Her hints assume the vanilla item order. The child script's last line fits any progress at either age.
++        return 0x0169;
++    }
++
+     return QuestHint_GetTextIdFromScript(sariaQuestHints);
+ }
+ 
+ u16 QuestHint_GetNaviTextId(PlayState* play) {
+     if (play->naviQuestHints == NULL) {
+         return 0;
++    } else if (gSaveContext.save.randomizer.generated) {
++        // Her hints assume the vanilla item order. This is her line for nothing to say.
++        return 0x15F;
+     } else {
+         return QuestHint_GetTextIdFromScript(play->naviQuestHints);
+     }

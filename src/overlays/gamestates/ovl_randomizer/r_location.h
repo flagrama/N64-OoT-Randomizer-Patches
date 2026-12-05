@@ -1,30 +1,22 @@
 #ifndef R_LOCATION_H
 #define R_LOCATION_H 1
-#include "randomizer.h"
 
-#include "r_containers.h"
+#include "randomizer.h"
 #include "r_item.h"
 #include "r_search.h"
-#include "r_ast.h"
 
-typedef struct Location Location;
-struct Location {
-    char const* name;
-    Region* parentRegion;
-    LocationType type;
-    SceneID scene;
-    unsigned flag;
-    ItemID vanillaItem;
-    Ast* accessRule[MAX_AST_EVENTS];
-    AstVector itemRules;
-    Item item;
-};
+#include "randomizer_play.h"
+#include "ultra64.h"
 
-struct Location_v {
-    Location* data;
-};
+typedef struct LocationList {
+    u32 count;
+    u8 ids[LOCATION_TABLE_COUNT];
+} LocationList;
 
-Location *Location_Factory(size_t locationTableIndex);
-bool Location_CanFill(Location location, Search* search, Item item, bool checkAccess);
+void LocationList_Shuffle(LocationList* list);
+void LocationList_Erase(LocationList* list, u32 index);
+
+LocationShuffleMode Location_GetMode(u32 location);
+bool Location_CanFill(u32 location, Search* search, Item item, bool checkAccess);
 
 #endif
